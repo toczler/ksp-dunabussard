@@ -1,5 +1,16 @@
 # Changelog
 
+## v0.4 (2026-12-06)
+
+- Autopilot `dunabussard/autopilot.py` (kRPC): window wait on the pad, ascent, ejection, course corrections,
+  capture into a Duna orbit, transfer stage off, deorbit, engine landing with parachute. Phases are read from
+  the game state; checkpoints, JSONL log, lock file; `--goal`, `--launch-at`, `--launch-now`, `--load-checkpoint`.
+- Course search scores the total delta-v (burn + capture + later fix) and avoids moon flybys (Mun, Minmus, Ike).
+- Landing: braking by sink rate, hand-over to the touchdown controller by stopping distance.
+- Craft: two launch clamps (ground power on the pad), probe core hibernates in warp, only the Mk16 parachute
+  (38 parts, lander 1,936 m/s).
+- Three flights in KSP 1.12.5, all landed on Duna. 54 offline tests.
+
 ## v0.3 (2026-12-06)
 
 - Payload fairing (fairingSize1) around lander and separator, jettisoned in its own stage (3) above the atmosphere.
