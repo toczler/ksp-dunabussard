@@ -138,7 +138,7 @@ PART
 		automateSafeDeploy = 0
 		deploymentState = STOWED
 		stagingEnabled = True
-		deployAltitude = 1000
+		deployAltitude = 2500
 		minAirPressureToOpen = 0.01
 		EVENTS
 		{

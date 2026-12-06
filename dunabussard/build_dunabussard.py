@@ -174,7 +174,7 @@ def main(ksp_dir=None):
             if name == 'ModuleParachute':
                 module.set('deploymentState','STOWED')
                 module.set('stagingEnabled','True')
-                module.set('deployAltitude',1000)
+                module.set('deployAltitude',2500)   # 06.12.2026: see CHUTE_DEPLOY_ALTITUDE in autopilot.py
                 module.set('minAirPressureToOpen',0.01)
             if name == 'ModulePartVariants':
                 variant_cfg = next(m for m in cfg.nodes('MODULE') if m.get('name') == name)

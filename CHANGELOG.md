@@ -1,5 +1,18 @@
 # Changelog
 
+## v0.5 (2026-12-06)
+
+Flown in game on 06.12.2026 with this version: the lander stayed nose-first (alignment error 100-145°)
+until the canopy opened, then turned round; hand-over at 1,781 m / 46 m/s, 146 kg fuel, landed on Duna.
+
+
+- Offline descent simulator (`tests/fake_ksp.py`, `tests/test_flight_sim.py`): the real `Mission.descend()` flies
+  Duna entries against a drag model fitted to flight 4 (replay matches brake/hand-over points and fuel within a few %).
+- Parachute opens fully at 2,500 m instead of 1,000 m (`CHUTE_DEPLOY_ALTITUDE`, craft and autopilot). Flight 4's
+  telemetry fits a lander held nose-first by the air until the open canopy turned it round ~600 m above ground;
+  in the simulator an opening at 500 m or lower crashes. 2,500 m hands over at ~50 m/s for ~17 kg more fuel.
+- Telemetry records the autopilot's `alignment_error` (to confirm the nose-first descent in the next flight).
+
 ## v0.4 (2026-12-06)
 
 - Autopilot `dunabussard/autopilot.py` (kRPC): window wait on the pad, ascent, ejection, course corrections,

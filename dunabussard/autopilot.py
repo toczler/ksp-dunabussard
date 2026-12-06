@@ -55,6 +55,12 @@ LATE_FIX_FACTOR = 3.0       # a miss fixed later costs more than the same fix no
 LANDING_RESERVE = 600.0     # lander delta-v that a capture may never use (deorbit + touchdown)
 DUNA_MU, DUNA_RADIUS, DUNA_ATMOSPHERE = 3.0136321e11, 320_000.0, 50_000.0   # stock values, for the cost estimate
 CHUTE_MIN_PRESSURE = 0.01   # atm; Duna's surface has only ~0.067 atm
+# Full opening above ground. 06.12.2026 (fake KSP, fitted to flight 4): the air
+# holds the lander nose-first, the engine cannot brake until the open canopy
+# turns it round. Opened at the stock 1000 m that left ~600 m (flight 4 braked
+# from 141 m/s down at 612 m); at 500 m or lower it crashes. 2500 m: lands with
+# 50 m/s at the hand-over and only ~17 kg more fuel.
+CHUTE_DEPLOY_ALTITUDE = 2500.0
 TRANSFER_STAGE_DV = 2350.0  # usable transfer-stage delta-v (2,523 ideal, minus margin)
 BURN_LEAD = 180.0           # real alignment time before ignition (small reaction wheel)
 MOON_PENALTY = 100.0       # m/s added to a course through a moon's sphere of influence
@@ -417,7 +423,10 @@ class Mission:
                     speed=f.speed, vertical_speed=f.vertical_speed,
                     apoapsis=v.orbit.apoapsis_altitude, periapsis=v.orbit.periapsis_altitude,
                     mass=v.mass, electricity=v.resources.amount("ElectricCharge"),
-                    reserve_dv=self.reserve(), throttle=v.control.throttle)
+                    reserve_dv=self.reserve(), throttle=v.control.throttle,
+                    # 06.12.2026: flight 4's descent could not show where the
+                    # lander pointed; needed to confirm the nose-first theory.
+                    alignment_error=(v.auto_pilot.error if v.auto_pilot.engaged else None))
 
     def report(self, force=False):
         if force or time.monotonic() - self.last_report >= 5:
@@ -1143,6 +1152,14 @@ class Mission:
                     field.float_value = CHUTE_MIN_PRESSURE
             except Exception as exc:  # the craft file already sets 0.01 atm
                 self.emit("chute_pressure_unchanged", part=part.title,
+                          reason=str(exc).splitlines()[0])
+        for part, field in self.module_fields("ModuleParachute", "deployAltitude"):
+            try:
+                if field.float_value < CHUTE_DEPLOY_ALTITUDE - 1:
+                    field.float_value = CHUTE_DEPLOY_ALTITUDE
+                self.emit("chute_deploy_altitude", part=part.title, altitude=field.float_value)
+            except Exception as exc:
+                self.emit("chute_altitude_unchanged", part=part.title,
                           reason=str(exc).splitlines()[0])
         if v.control.current_stage == 1:
             self._activate_stage(1)     # arm: they open when the air is safe
