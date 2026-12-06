@@ -1,16 +1,54 @@
 {
   "craft": "Dunabussard",
-  "part_count": 37,
+  "part_count": 38,
   "crew": 0,
-  "mass_t": 62.775,
-  "sea_level_launch_twr": 1.74,
+  "mass_t": 62.85,
+  "sea_level_launch_twr": 1.73,
   "lander_duna_twr": 8.18,
   "lander_landed_mass_t": 1.495,
   "parachutes": 3,
+  "fairing": {
+    "profile_h_r_m": [
+      [
+        0,
+        0.625
+      ],
+      [
+        0.5,
+        1.05
+      ],
+      [
+        1.1,
+        1.35
+      ],
+      [
+        2.1,
+        1.35
+      ],
+      [
+        3.1,
+        1.35
+      ],
+      [
+        3.6,
+        1.0
+      ],
+      [
+        3.95,
+        0.55
+      ],
+      [
+        4.15,
+        0.2
+      ]
+    ],
+    "payload_top_m": 2.88,
+    "payload_radius_m": 1.18
+  },
   "ideal_vacuum_delta_v_m_s": {
-    "parallel_booster_burn": 1024,
-    "remaining_core": 2929,
-    "transfer": 2561,
+    "parallel_booster_burn": 1022,
+    "remaining_core": 2919,
+    "transfer": 2523,
     "lander": 1733
   },
   "needed_m_s": {
@@ -27,8 +65,8 @@
       "propellant": 1.0
     },
     "transfer": {
-      "wet": 5.04,
-      "dry": 1.04,
+      "wet": 5.115,
+      "dry": 1.115,
       "propellant": 4.0
     },
     "core": {
@@ -43,8 +81,9 @@
     }
   },
   "stages": {
-    "4": "Skipper + 2 Thumper: launch",
-    "3": "Separate boosters + ignite 4 Sepratrons",
+    "5": "Skipper + 2 Thumper: launch",
+    "4": "Separate boosters + ignite 4 Sepratrons",
+    "3": "Jettison payload fairing (above the atmosphere)",
     "2": "Separate core + ignite transfer Terrier",
     "1": "Separate transfer stage + ignite lander Terrier",
     "0": "All three parachutes"

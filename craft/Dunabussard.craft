@@ -1,8 +1,8 @@
 ship = Dunabussard
 version = 1.12.5
-description = Unmanned Duna lander (probe) on the Munfalke 1 launcher, flown by kRPC (github.com/toczler/ksp-dunabussard). Stages: 4 launch, 3 boosters, 2 core off + transfer Terrier (ejection, corrections, capture), 1 transfer off + lander Terrier, 0 three parachutes. G = landing legs. Keep the DTS-M1 dish retracted in atmosphere.
+description = Unmanned Duna lander (probe) on the Munfalke 1 launcher, flown by kRPC (github.com/toczler/ksp-dunabussard). Stages: 5 launch, 4 boosters, 3 fairing, 2 core off + transfer Terrier (ejection, corrections, capture), 1 transfer off + lander Terrier, 0 three parachutes. G = landing legs. Keep the DTS-M1 dish retracted in atmosphere.
 type = VAB
-size = 6,20.849269,4
+size = 6,21.269269,4
 steamPublishedFileId = 0
 persistentId = 2612060999
 rot = 0,0,0,1
@@ -36,8 +36,8 @@ PART
 	attN = top,parachuteSingle_2612060001
 	link = fuelTankSmall_2612060002
 	attN = bottom,fuelTankSmall_2612060002
-	pos = 0,19.62862,0
-	attPos0 = 0,19.62862,0
+	pos = 0,20.04862,0
+	attPos0 = 0,20.04862,0
 	EVENTS
 	{
 	}
@@ -117,7 +117,7 @@ PART
 	attPos = 0,0.220649,0
 	attPos0 = 0,0.220649,0
 	attN = bottom,probeStackSmall_2612060000
-	pos = 0,19.849269,0
+	pos = 0,20.269269,0
 	EVENTS
 	{
 	}
@@ -236,18 +236,18 @@ PART
 	attN = top,probeStackSmall_2612060000
 	link = liquidEngine3.v2_2612060003
 	attN = bottom,liquidEngine3.v2_2612060003
-	link = landingLeg1-2_2612060012
 	link = landingLeg1-2_2612060013
 	link = landingLeg1-2_2612060014
 	link = landingLeg1-2_2612060015
-	link = parachuteRadial_2612060016
+	link = landingLeg1-2_2612060016
 	link = parachuteRadial_2612060017
-	link = solarPanels5_2612060018
+	link = parachuteRadial_2612060018
 	link = solarPanels5_2612060019
-	link = batteryPack_2612060020
+	link = solarPanels5_2612060020
 	link = batteryPack_2612060021
-	link = mediumDishAntenna_2612060022
-	pos = 0,18.97337,0
+	link = batteryPack_2612060022
+	link = mediumDishAntenna_2612060023
+	pos = 0,19.39337,0
 	EVENTS
 	{
 	}
@@ -330,7 +330,7 @@ PART
 	attN = top,fuelTankSmall_2612060002
 	link = Decoupler.1_2612060004
 	attN = bottom,Decoupler.1_2612060004
-	pos = 0,18.41812,0
+	pos = 0,18.83812,0
 	EVENTS
 	{
 	}
@@ -525,9 +525,9 @@ PART
 	attPos = 0,-0.86781,0
 	attPos0 = 0,-0.86781,0
 	attN = top,liquidEngine3.v2_2612060003
-	link = fuelTank.long_2612060005
-	attN = bottom,fuelTank.long_2612060005
-	pos = 0,17.55031,0
+	link = fairingSize1_2612060005
+	attN = bottom,fairingSize1_2612060005
+	pos = 0,17.97031,0
 	EVENTS
 	{
 	}
@@ -615,9 +615,386 @@ PART
 }
 PART
 {
-	part = fuelTank.long_2612060005
+	part = fairingSize1_2612060005
 	partName = Part
 	persistentId = 2612060005
+	rot = 0,0,0,1
+	attRot = 0,0,0,1
+	attRot0 = 0,0,0,1
+	mir = 1,1,1
+	symMethod = Radial
+	autostrutMode = Grandparent
+	rigidAttachment = False
+	istg = 3
+	resPri = 0
+	dstg = 3
+	sidx = -1
+	sqor = -1
+	sepI = -1
+	attm = 0
+	sameVesselCollision = False
+	modCost = 0
+	modMass = 0
+	modSize = 0,0,0
+	attPos = 0,-0.27,0
+	attPos0 = 0,-0.27,0
+	attN = top,Decoupler.1_2612060004
+	link = fuelTank.long_2612060006
+	attN = bottom,fuelTank.long_2612060006
+	pos = 0,17.70031,0
+	EVENTS
+	{
+	}
+	ACTIONS
+	{
+	}
+	PARTDATA
+	{
+	}
+	MODULE
+	{
+		name = ModuleProceduralFairing
+		isEnabled = True
+		interstageCraftID = 0
+		ejectionForce = 100
+		useClamshell = False
+		stagingEnabled = True
+		nArcs = 2
+		fsm = st_idle
+		EVENTS
+		{
+		}
+		ACTIONS
+		{
+			DeployFairingAction
+			{
+				wasActiveBeforePartWasAdjusted = False
+				actionGroup = None
+			}
+		}
+		UPGRADESAPPLIED
+		{
+		}
+		XSECTION
+		{
+			h = 0
+			r = 0.625
+		}
+		XSECTION
+		{
+			h = 0.5
+			r = 1.05
+		}
+		XSECTION
+		{
+			h = 1.1
+			r = 1.35
+		}
+		XSECTION
+		{
+			h = 2.1
+			r = 1.35
+		}
+		XSECTION
+		{
+			h = 3.1
+			r = 1.35
+		}
+		XSECTION
+		{
+			h = 3.6
+			r = 1
+		}
+		XSECTION
+		{
+			h = 3.95
+			r = 0.55
+		}
+		XSECTION
+		{
+			h = 4.15
+			r = 0.2
+		}
+	}
+	MODULE
+	{
+		name = ModuleCargoBay
+		isEnabled = True
+		stagingEnabled = True
+		EVENTS
+		{
+		}
+		ACTIONS
+		{
+		}
+		UPGRADESAPPLIED
+		{
+		}
+	}
+	MODULE
+	{
+		name = ModuleTestSubject
+		isEnabled = True
+		stagingEnabled = True
+		EVENTS
+		{
+		}
+		ACTIONS
+		{
+		}
+		UPGRADESAPPLIED
+		{
+		}
+	}
+	MODULE
+	{
+		name = ModuleStructuralNode
+		isEnabled = True
+		spawnState = False
+		visibilityState = True
+		stagingEnabled = True
+		EVENTS
+		{
+		}
+		ACTIONS
+		{
+		}
+		UPGRADESAPPLIED
+		{
+		}
+	}
+	MODULE
+	{
+		name = ModuleStructuralNode
+		isEnabled = True
+		spawnState = False
+		visibilityState = True
+		stagingEnabled = True
+		EVENTS
+		{
+		}
+		ACTIONS
+		{
+		}
+		UPGRADESAPPLIED
+		{
+		}
+	}
+	MODULE
+	{
+		name = ModuleStructuralNode
+		isEnabled = True
+		spawnState = False
+		visibilityState = True
+		stagingEnabled = True
+		EVENTS
+		{
+		}
+		ACTIONS
+		{
+		}
+		UPGRADESAPPLIED
+		{
+		}
+	}
+	MODULE
+	{
+		name = ModuleStructuralNode
+		isEnabled = True
+		spawnState = False
+		visibilityState = True
+		stagingEnabled = True
+		EVENTS
+		{
+		}
+		ACTIONS
+		{
+		}
+		UPGRADESAPPLIED
+		{
+		}
+	}
+	MODULE
+	{
+		name = ModuleStructuralNode
+		isEnabled = True
+		spawnState = False
+		visibilityState = True
+		stagingEnabled = True
+		EVENTS
+		{
+		}
+		ACTIONS
+		{
+		}
+		UPGRADESAPPLIED
+		{
+		}
+	}
+	MODULE
+	{
+		name = ModuleStructuralNode
+		isEnabled = True
+		spawnState = False
+		visibilityState = True
+		stagingEnabled = True
+		EVENTS
+		{
+		}
+		ACTIONS
+		{
+		}
+		UPGRADESAPPLIED
+		{
+		}
+	}
+	MODULE
+	{
+		name = ModuleStructuralNode
+		isEnabled = True
+		spawnState = False
+		visibilityState = True
+		stagingEnabled = True
+		EVENTS
+		{
+		}
+		ACTIONS
+		{
+		}
+		UPGRADESAPPLIED
+		{
+		}
+	}
+	MODULE
+	{
+		name = ModuleStructuralNode
+		isEnabled = True
+		spawnState = False
+		visibilityState = True
+		stagingEnabled = True
+		EVENTS
+		{
+		}
+		ACTIONS
+		{
+		}
+		UPGRADESAPPLIED
+		{
+		}
+	}
+	MODULE
+	{
+		name = ModuleStructuralNode
+		isEnabled = True
+		spawnState = False
+		visibilityState = True
+		stagingEnabled = True
+		EVENTS
+		{
+		}
+		ACTIONS
+		{
+		}
+		UPGRADESAPPLIED
+		{
+		}
+	}
+	MODULE
+	{
+		name = ModuleStructuralNode
+		isEnabled = True
+		spawnState = False
+		visibilityState = True
+		stagingEnabled = True
+		EVENTS
+		{
+		}
+		ACTIONS
+		{
+		}
+		UPGRADESAPPLIED
+		{
+		}
+	}
+	MODULE
+	{
+		name = ModuleStructuralNode
+		isEnabled = True
+		spawnState = False
+		visibilityState = True
+		stagingEnabled = True
+		EVENTS
+		{
+		}
+		ACTIONS
+		{
+		}
+		UPGRADESAPPLIED
+		{
+		}
+	}
+	MODULE
+	{
+		name = ModuleStructuralNode
+		isEnabled = True
+		spawnState = False
+		visibilityState = True
+		stagingEnabled = True
+		EVENTS
+		{
+		}
+		ACTIONS
+		{
+		}
+		UPGRADESAPPLIED
+		{
+		}
+	}
+	MODULE
+	{
+		name = ModuleStructuralNodeToggle
+		isEnabled = True
+		showMesh = True
+		showNodes = False
+		stagingEnabled = True
+		EVENTS
+		{
+		}
+		ACTIONS
+		{
+		}
+		UPGRADESAPPLIED
+		{
+		}
+	}
+	MODULE
+	{
+		name = ModulePartVariants
+		isEnabled = True
+		useVariantMass = True
+		stagingEnabled = True
+		selectedVariant = White
+		EVENTS
+		{
+		}
+		ACTIONS
+		{
+		}
+		UPGRADESAPPLIED
+		{
+		}
+	}
+	MODULE
+	{
+		name = ModuleCargoPart
+		isEnabled = True
+	}
+}
+PART
+{
+	part = fuelTank.long_2612060006
+	partName = Part
+	persistentId = 2612060006
 	rot = 0,0,0,1
 	attRot = 0,0,0,1
 	attRot0 = 0,0,0,1
@@ -636,11 +1013,11 @@ PART
 	modCost = 0
 	modMass = 0
 	modSize = 0,0,0
-	attPos = 0,-1.925,0
-	attPos0 = 0,-1.925,0
-	attN = top,Decoupler.1_2612060004
-	link = liquidEngine3.v2_2612060006
-	attN = bottom,liquidEngine3.v2_2612060006
+	attPos = 0,-2.075,0
+	attPos0 = 0,-2.075,0
+	attN = top,fairingSize1_2612060005
+	link = liquidEngine3.v2_2612060007
+	attN = bottom,liquidEngine3.v2_2612060007
 	pos = 0,15.62531,0
 	EVENTS
 	{
@@ -682,9 +1059,9 @@ PART
 }
 PART
 {
-	part = liquidEngine3.v2_2612060006
+	part = liquidEngine3.v2_2612060007
 	partName = Part
-	persistentId = 2612060006
+	persistentId = 2612060007
 	rot = 0,0,0,1
 	attRot = 0,0,0,1
 	attRot0 = 0,0,0,1
@@ -705,9 +1082,9 @@ PART
 	modSize = 0,0,0
 	attPos = 0,-1.8875,0
 	attPos0 = 0,-1.8875,0
-	attN = top,fuelTank.long_2612060005
-	link = Decoupler.1_2612060007
-	attN = bottom,Decoupler.1_2612060007
+	attN = top,fuelTank.long_2612060006
+	link = Decoupler.1_2612060008
+	attN = bottom,Decoupler.1_2612060008
 	pos = 0,13.73781,0
 	EVENTS
 	{
@@ -879,9 +1256,9 @@ PART
 }
 PART
 {
-	part = Decoupler.1_2612060007
+	part = Decoupler.1_2612060008
 	partName = Part
-	persistentId = 2612060007
+	persistentId = 2612060008
 	rot = 0,0,0,1
 	attRot = 0,0,0,1
 	attRot0 = 0,0,0,1
@@ -902,9 +1279,9 @@ PART
 	modSize = 0,0,0
 	attPos = 0,-0.86781,0
 	attPos0 = 0,-0.86781,0
-	attN = top,liquidEngine3.v2_2612060006
-	link = largeAdapter_2612060008
-	attN = bottom,largeAdapter_2612060008
+	attN = top,liquidEngine3.v2_2612060007
+	link = largeAdapter_2612060009
+	attN = bottom,largeAdapter_2612060009
 	pos = 0,12.87,0
 	EVENTS
 	{
@@ -993,9 +1370,9 @@ PART
 }
 PART
 {
-	part = largeAdapter_2612060008
+	part = largeAdapter_2612060009
 	partName = Part
-	persistentId = 2612060008
+	persistentId = 2612060009
 	rot = 0,0,0,1
 	attRot = 0,0,0,1
 	attRot0 = 0,0,0,1
@@ -1016,9 +1393,9 @@ PART
 	modSize = 0,0,0
 	attPos = 0,-0.8,0
 	attPos0 = 0,-0.8,0
-	attN = top,Decoupler.1_2612060007
-	link = Rockomax32.BW_2612060009
-	attN = bottom,Rockomax32.BW_2612060009
+	attN = top,Decoupler.1_2612060008
+	link = Rockomax32.BW_2612060010
+	attN = bottom,Rockomax32.BW_2612060010
 	pos = 0,12.07,0
 	EVENTS
 	{
@@ -1040,9 +1417,9 @@ PART
 }
 PART
 {
-	part = Rockomax32.BW_2612060009
+	part = Rockomax32.BW_2612060010
 	partName = Part
-	persistentId = 2612060009
+	persistentId = 2612060010
 	rot = 0,0,0,1
 	attRot = 0,0,0,1
 	attRot0 = 0,0,0,1
@@ -1063,9 +1440,9 @@ PART
 	modSize = 0,0,0
 	attPos = 0,-2.615,0
 	attPos0 = 0,-2.615,0
-	attN = top,largeAdapter_2612060008
-	link = Rockomax32.BW_2612060010
-	attN = bottom,Rockomax32.BW_2612060010
+	attN = top,largeAdapter_2612060009
+	link = Rockomax32.BW_2612060011
+	attN = bottom,Rockomax32.BW_2612060011
 	pos = 0,9.455,0
 	EVENTS
 	{
@@ -1118,9 +1495,9 @@ PART
 }
 PART
 {
-	part = Rockomax32.BW_2612060010
+	part = Rockomax32.BW_2612060011
 	partName = Part
-	persistentId = 2612060010
+	persistentId = 2612060011
 	rot = 0,0,0,1
 	attRot = 0,0,0,1
 	attRot0 = 0,0,0,1
@@ -1141,15 +1518,15 @@ PART
 	modSize = 0,0,0
 	attPos = 0,-3.72,0
 	attPos0 = 0,-3.72,0
-	attN = top,Rockomax32.BW_2612060009
-	link = engineLargeSkipper.v2_2612060011
-	attN = bottom,engineLargeSkipper.v2_2612060011
-	link = radialDecoupler_2612060023
-	link = radialDecoupler_2612060028
-	link = R8winglet_2612060033
+	attN = top,Rockomax32.BW_2612060010
+	link = engineLargeSkipper.v2_2612060012
+	attN = bottom,engineLargeSkipper.v2_2612060012
+	link = radialDecoupler_2612060024
+	link = radialDecoupler_2612060029
 	link = R8winglet_2612060034
 	link = R8winglet_2612060035
 	link = R8winglet_2612060036
+	link = R8winglet_2612060037
 	pos = 0,5.735,0
 	EVENTS
 	{
@@ -1202,9 +1579,9 @@ PART
 }
 PART
 {
-	part = engineLargeSkipper.v2_2612060011
+	part = engineLargeSkipper.v2_2612060012
 	partName = Part
-	persistentId = 2612060011
+	persistentId = 2612060012
 	rot = 0,0,0,1
 	attRot = 0,0,0,1
 	attRot0 = 0,0,0,1
@@ -1212,9 +1589,9 @@ PART
 	symMethod = Radial
 	autostrutMode = Grandparent
 	rigidAttachment = False
-	istg = 4
+	istg = 5
 	resPri = 0
-	dstg = 4
+	dstg = 5
 	sidx = -1
 	sqor = -1
 	sepI = -1
@@ -1225,7 +1602,7 @@ PART
 	modSize = 0,0,0
 	attPos = 0,-2.873,0
 	attPos0 = 0,-2.873,0
-	attN = top,Rockomax32.BW_2612060010
+	attN = top,Rockomax32.BW_2612060011
 	pos = 0,2.862,0
 	EVENTS
 	{
@@ -1281,9 +1658,9 @@ PART
 }
 PART
 {
-	part = landingLeg1-2_2612060012
+	part = landingLeg1-2_2612060013
 	partName = Part
-	persistentId = 2612060012
+	persistentId = 2612060013
 	rot = -0.277816063,0.36497167,0.115075181,0.881119555
 	attRot = -0.277816063,0.36497167,0.115075181,0.881119555
 	attRot0 = -0.277816063,0.36497167,0.115075181,0.881119555
@@ -1305,163 +1682,7 @@ PART
 	attPos0 = 0.601040764,-0.61,0.601040764
 	attm = 1
 	srfN = srfAttach,fuelTankSmall_2612060002
-	pos = 0.601040764,18.36337,0.601040764
-	EVENTS
-	{
-	}
-	ACTIONS
-	{
-	}
-	PARTDATA
-	{
-	}
-	MODULE
-	{
-		name = ModuleWheelBase
-		isEnabled = True
-		wheelType = LEG
-		isGrounded = False
-		autoFriction = False
-		frictionMultiplier = 1
-		stagingEnabled = True
-		EVENTS
-		{
-		}
-		ACTIONS
-		{
-			ActAutoFrictionToggle
-			{
-				wasActiveBeforePartWasAdjusted = False
-				actionGroup = None
-			}
-		}
-		UPGRADESAPPLIED
-		{
-		}
-	}
-	MODULE
-	{
-		name = ModuleWheelSuspension
-		isEnabled = True
-		springTweakable = 1
-		damperTweakable = 1
-		autoSpringDamper = True
-		suspensionPos = (-1, -1, -1)
-		stagingEnabled = True
-		EVENTS
-		{
-		}
-		ACTIONS
-		{
-		}
-		UPGRADESAPPLIED
-		{
-		}
-	}
-	MODULE
-	{
-		name = ModuleWheelDeployment
-		isEnabled = True
-		shieldedCanDeploy = False
-		stateDisplayString = Retracted
-		stagingEnabled = True
-		position = 0
-		stateString = Retracted
-		deployTarget = 0
-		EVENTS
-		{
-		}
-		ACTIONS
-		{
-			ActionToggle
-			{
-				wasActiveBeforePartWasAdjusted = False
-				actionGroup = Gear
-			}
-		}
-		UPGRADESAPPLIED
-		{
-		}
-	}
-	MODULE
-	{
-		name = ModuleWheelLock
-		isEnabled = True
-		stagingEnabled = True
-		EVENTS
-		{
-		}
-		ACTIONS
-		{
-		}
-		UPGRADESAPPLIED
-		{
-		}
-	}
-	MODULE
-	{
-		name = ModuleWheelBogey
-		isEnabled = True
-		stagingEnabled = True
-		EVENTS
-		{
-		}
-		ACTIONS
-		{
-		}
-		UPGRADESAPPLIED
-		{
-		}
-	}
-	MODULE
-	{
-		name = ModuleWheelDamage
-		isEnabled = True
-		isDamaged = False
-		stagingEnabled = True
-		EVENTS
-		{
-		}
-		ACTIONS
-		{
-		}
-		UPGRADESAPPLIED
-		{
-		}
-	}
-	MODULE
-	{
-		name = ModuleCargoPart
-		isEnabled = True
-	}
-}
-PART
-{
-	part = landingLeg1-2_2612060013
-	partName = Part
-	persistentId = 2612060013
-	rot = -0.115075181,0.881119555,0.277816063,0.36497167
-	attRot = -0.115075181,0.881119555,0.277816063,0.36497167
-	attRot0 = -0.115075181,0.881119555,0.277816063,0.36497167
-	mir = 1,1,1
-	symMethod = Radial
-	autostrutMode = Grandparent
-	rigidAttachment = False
-	istg = -1
-	resPri = 0
-	dstg = 0
-	sidx = -1
-	sqor = -1
-	sepI = -1
-	sameVesselCollision = False
-	modCost = 0
-	modMass = 0
-	modSize = 0,0,0
-	attPos = 0.601040764,-0.61,-0.601040764
-	attPos0 = 0.601040764,-0.61,-0.601040764
-	attm = 1
-	srfN = srfAttach,fuelTankSmall_2612060002
-	pos = 0.601040764,18.36337,-0.601040764
+	pos = 0.601040764,18.78337,0.601040764
 	EVENTS
 	{
 	}
@@ -1596,9 +1817,9 @@ PART
 	part = landingLeg1-2_2612060014
 	partName = Part
 	persistentId = 2612060014
-	rot = 0.115075181,0.881119555,0.277816063,-0.36497167
-	attRot = 0.115075181,0.881119555,0.277816063,-0.36497167
-	attRot0 = 0.115075181,0.881119555,0.277816063,-0.36497167
+	rot = -0.115075181,0.881119555,0.277816063,0.36497167
+	attRot = -0.115075181,0.881119555,0.277816063,0.36497167
+	attRot0 = -0.115075181,0.881119555,0.277816063,0.36497167
 	mir = 1,1,1
 	symMethod = Radial
 	autostrutMode = Grandparent
@@ -1613,11 +1834,11 @@ PART
 	modCost = 0
 	modMass = 0
 	modSize = 0,0,0
-	attPos = -0.601040764,-0.61,-0.601040764
-	attPos0 = -0.601040764,-0.61,-0.601040764
+	attPos = 0.601040764,-0.61,-0.601040764
+	attPos0 = 0.601040764,-0.61,-0.601040764
 	attm = 1
 	srfN = srfAttach,fuelTankSmall_2612060002
-	pos = -0.601040764,18.36337,-0.601040764
+	pos = 0.601040764,18.78337,-0.601040764
 	EVENTS
 	{
 	}
@@ -1752,9 +1973,9 @@ PART
 	part = landingLeg1-2_2612060015
 	partName = Part
 	persistentId = 2612060015
-	rot = 0.277816063,0.36497167,0.115075181,-0.881119555
-	attRot = 0.277816063,0.36497167,0.115075181,-0.881119555
-	attRot0 = 0.277816063,0.36497167,0.115075181,-0.881119555
+	rot = 0.115075181,0.881119555,0.277816063,-0.36497167
+	attRot = 0.115075181,0.881119555,0.277816063,-0.36497167
+	attRot0 = 0.115075181,0.881119555,0.277816063,-0.36497167
 	mir = 1,1,1
 	symMethod = Radial
 	autostrutMode = Grandparent
@@ -1769,11 +1990,11 @@ PART
 	modCost = 0
 	modMass = 0
 	modSize = 0,0,0
-	attPos = -0.601040764,-0.61,0.601040764
-	attPos0 = -0.601040764,-0.61,0.601040764
+	attPos = -0.601040764,-0.61,-0.601040764
+	attPos0 = -0.601040764,-0.61,-0.601040764
 	attm = 1
 	srfN = srfAttach,fuelTankSmall_2612060002
-	pos = -0.601040764,18.36337,0.601040764
+	pos = -0.601040764,18.78337,-0.601040764
 	EVENTS
 	{
 	}
@@ -1905,9 +2126,165 @@ PART
 }
 PART
 {
-	part = parachuteRadial_2612060016
+	part = landingLeg1-2_2612060016
 	partName = Part
 	persistentId = 2612060016
+	rot = 0.277816063,0.36497167,0.115075181,-0.881119555
+	attRot = 0.277816063,0.36497167,0.115075181,-0.881119555
+	attRot0 = 0.277816063,0.36497167,0.115075181,-0.881119555
+	mir = 1,1,1
+	symMethod = Radial
+	autostrutMode = Grandparent
+	rigidAttachment = False
+	istg = -1
+	resPri = 0
+	dstg = 0
+	sidx = -1
+	sqor = -1
+	sepI = -1
+	sameVesselCollision = False
+	modCost = 0
+	modMass = 0
+	modSize = 0,0,0
+	attPos = -0.601040764,-0.61,0.601040764
+	attPos0 = -0.601040764,-0.61,0.601040764
+	attm = 1
+	srfN = srfAttach,fuelTankSmall_2612060002
+	pos = -0.601040764,18.78337,0.601040764
+	EVENTS
+	{
+	}
+	ACTIONS
+	{
+	}
+	PARTDATA
+	{
+	}
+	MODULE
+	{
+		name = ModuleWheelBase
+		isEnabled = True
+		wheelType = LEG
+		isGrounded = False
+		autoFriction = False
+		frictionMultiplier = 1
+		stagingEnabled = True
+		EVENTS
+		{
+		}
+		ACTIONS
+		{
+			ActAutoFrictionToggle
+			{
+				wasActiveBeforePartWasAdjusted = False
+				actionGroup = None
+			}
+		}
+		UPGRADESAPPLIED
+		{
+		}
+	}
+	MODULE
+	{
+		name = ModuleWheelSuspension
+		isEnabled = True
+		springTweakable = 1
+		damperTweakable = 1
+		autoSpringDamper = True
+		suspensionPos = (-1, -1, -1)
+		stagingEnabled = True
+		EVENTS
+		{
+		}
+		ACTIONS
+		{
+		}
+		UPGRADESAPPLIED
+		{
+		}
+	}
+	MODULE
+	{
+		name = ModuleWheelDeployment
+		isEnabled = True
+		shieldedCanDeploy = False
+		stateDisplayString = Retracted
+		stagingEnabled = True
+		position = 0
+		stateString = Retracted
+		deployTarget = 0
+		EVENTS
+		{
+		}
+		ACTIONS
+		{
+			ActionToggle
+			{
+				wasActiveBeforePartWasAdjusted = False
+				actionGroup = Gear
+			}
+		}
+		UPGRADESAPPLIED
+		{
+		}
+	}
+	MODULE
+	{
+		name = ModuleWheelLock
+		isEnabled = True
+		stagingEnabled = True
+		EVENTS
+		{
+		}
+		ACTIONS
+		{
+		}
+		UPGRADESAPPLIED
+		{
+		}
+	}
+	MODULE
+	{
+		name = ModuleWheelBogey
+		isEnabled = True
+		stagingEnabled = True
+		EVENTS
+		{
+		}
+		ACTIONS
+		{
+		}
+		UPGRADESAPPLIED
+		{
+		}
+	}
+	MODULE
+	{
+		name = ModuleWheelDamage
+		isEnabled = True
+		isDamaged = False
+		stagingEnabled = True
+		EVENTS
+		{
+		}
+		ACTIONS
+		{
+		}
+		UPGRADESAPPLIED
+		{
+		}
+	}
+	MODULE
+	{
+		name = ModuleCargoPart
+		isEnabled = True
+	}
+}
+PART
+{
+	part = parachuteRadial_2612060017
+	partName = Part
+	persistentId = 2612060017
 	rot = 0,0,0,1
 	attRot = 0,0,0,1
 	attRot0 = 0,0,0,1
@@ -1929,7 +2306,7 @@ PART
 	attPos0 = 0,0.15,0.626
 	attm = 1
 	srfN = srfAttach,fuelTankSmall_2612060002
-	pos = 0,19.12337,0.626
+	pos = 0,19.54337,0.626
 	EVENTS
 	{
 	}
@@ -1968,9 +2345,9 @@ PART
 }
 PART
 {
-	part = parachuteRadial_2612060017
+	part = parachuteRadial_2612060018
 	partName = Part
-	persistentId = 2612060017
+	persistentId = 2612060018
 	rot = 0,1,0,6.123234e-17
 	attRot = 0,1,0,6.123234e-17
 	attRot0 = 0,1,0,6.123234e-17
@@ -1992,7 +2369,7 @@ PART
 	attPos0 = 7.66628896e-17,0.15,-0.626
 	attm = 1
 	srfN = srfAttach,fuelTankSmall_2612060002
-	pos = 7.66628896e-17,19.12337,-0.626
+	pos = 7.66628896e-17,19.54337,-0.626
 	EVENTS
 	{
 	}
@@ -2031,9 +2408,9 @@ PART
 }
 PART
 {
-	part = solarPanels5_2612060018
+	part = solarPanels5_2612060019
 	partName = Part
-	persistentId = 2612060018
+	persistentId = 2612060019
 	rot = 0,0.707106781,0,0.707106781
 	attRot = 0,0.707106781,0,0.707106781
 	attRot0 = 0,0.707106781,0,0.707106781
@@ -2055,7 +2432,7 @@ PART
 	attPos0 = 0.626,0.1,3.83314448e-17
 	attm = 1
 	srfN = srfAttach,fuelTankSmall_2612060002
-	pos = 0.626,19.07337,3.83314448e-17
+	pos = 0.626,19.49337,3.83314448e-17
 	EVENTS
 	{
 	}
@@ -2112,9 +2489,9 @@ PART
 }
 PART
 {
-	part = solarPanels5_2612060019
+	part = solarPanels5_2612060020
 	partName = Part
-	persistentId = 2612060019
+	persistentId = 2612060020
 	rot = 0,0.707106781,0,-0.707106781
 	attRot = 0,0.707106781,0,-0.707106781
 	attRot0 = 0,0.707106781,0,-0.707106781
@@ -2136,7 +2513,7 @@ PART
 	attPos0 = -0.626,0.1,-1.14994334e-16
 	attm = 1
 	srfN = srfAttach,fuelTankSmall_2612060002
-	pos = -0.626,19.07337,-1.14994334e-16
+	pos = -0.626,19.49337,-1.14994334e-16
 	EVENTS
 	{
 	}
@@ -2193,9 +2570,9 @@ PART
 }
 PART
 {
-	part = batteryPack_2612060020
+	part = batteryPack_2612060021
 	partName = Part
-	persistentId = 2612060020
+	persistentId = 2612060021
 	rot = 0,0.923879533,0,0.382683432
 	attRot = 0,0.923879533,0,0.382683432
 	attRot0 = 0,0.923879533,0,0.382683432
@@ -2217,7 +2594,7 @@ PART
 	attPos0 = 0.442648845,0,-0.442648845
 	attm = 1
 	srfN = srfAttach,fuelTankSmall_2612060002
-	pos = 0.442648845,18.97337,-0.442648845
+	pos = 0.442648845,19.39337,-0.442648845
 	EVENTS
 	{
 	}
@@ -2246,9 +2623,9 @@ PART
 }
 PART
 {
-	part = batteryPack_2612060021
+	part = batteryPack_2612060022
 	partName = Part
-	persistentId = 2612060021
+	persistentId = 2612060022
 	rot = 0,0.382683432,0,-0.923879533
 	attRot = 0,0.382683432,0,-0.923879533
 	attRot0 = 0,0.382683432,0,-0.923879533
@@ -2270,7 +2647,7 @@ PART
 	attPos0 = -0.442648845,0,0.442648845
 	attm = 1
 	srfN = srfAttach,fuelTankSmall_2612060002
-	pos = -0.442648845,18.97337,0.442648845
+	pos = -0.442648845,19.39337,0.442648845
 	EVENTS
 	{
 	}
@@ -2299,9 +2676,9 @@ PART
 }
 PART
 {
-	part = mediumDishAntenna_2612060022
+	part = mediumDishAntenna_2612060023
 	partName = Part
-	persistentId = 2612060022
+	persistentId = 2612060023
 	rot = 0,0.923879533,0,-0.382683432
 	attRot = 0,0.923879533,0,-0.382683432
 	attRot0 = 0,0.923879533,0,-0.382683432
@@ -2323,7 +2700,7 @@ PART
 	attPos0 = -0.442648845,0,-0.442648845
 	attm = 1
 	srfN = srfAttach,fuelTankSmall_2612060002
-	pos = -0.442648845,18.97337,-0.442648845
+	pos = -0.442648845,19.39337,-0.442648845
 	EVENTS
 	{
 	}
@@ -2396,9 +2773,9 @@ PART
 }
 PART
 {
-	part = radialDecoupler_2612060023
+	part = radialDecoupler_2612060024
 	partName = Part
-	persistentId = 2612060023
+	persistentId = 2612060024
 	rot = 0,0,0,1
 	attRot = 0,0,0,1
 	attRot0 = 0,0,0,1
@@ -2406,9 +2783,9 @@ PART
 	symMethod = Radial
 	autostrutMode = Grandparent
 	rigidAttachment = False
-	istg = 3
+	istg = 4
 	resPri = 0
-	dstg = 3
+	dstg = 4
 	sidx = -1
 	sqor = -1
 	sepI = -1
@@ -2419,8 +2796,8 @@ PART
 	attPos = -1.25,1,0
 	attPos0 = -1.25,1,0
 	attm = 1
-	srfN = srfAttach,Rockomax32.BW_2612060010
-	link = solidBooster1-1_2612060024
+	srfN = srfAttach,Rockomax32.BW_2612060011
+	link = solidBooster1-1_2612060025
 	pos = -1.25,6.735,0
 	EVENTS
 	{
@@ -2503,9 +2880,9 @@ PART
 }
 PART
 {
-	part = solidBooster1-1_2612060024
+	part = solidBooster1-1_2612060025
 	partName = Part
-	persistentId = 2612060024
+	persistentId = 2612060025
 	rot = 0,-0.707106781,0,0.707106781
 	attRot = 0,-0.707106781,0,0.707106781
 	attRot0 = 0,-0.707106781,0,0.707106781
@@ -2513,9 +2890,9 @@ PART
 	symMethod = Radial
 	autostrutMode = Grandparent
 	rigidAttachment = False
-	istg = 4
+	istg = 5
 	resPri = 0
-	dstg = 4
+	dstg = 5
 	sidx = -1
 	sqor = -1
 	sepI = -1
@@ -2526,11 +2903,11 @@ PART
 	attPos = -0.84,0.7,0
 	attPos0 = -0.84,0.7,0
 	attm = 1
-	srfN = srfAttach,radialDecoupler_2612060023
-	link = noseCone_2612060025
-	attN = top,noseCone_2612060025
-	link = sepMotor1_2612060026
+	srfN = srfAttach,radialDecoupler_2612060024
+	link = noseCone_2612060026
+	attN = top,noseCone_2612060026
 	link = sepMotor1_2612060027
+	link = sepMotor1_2612060028
 	pos = -2.09,7.435,0
 	EVENTS
 	{
@@ -2635,9 +3012,9 @@ PART
 }
 PART
 {
-	part = noseCone_2612060025
+	part = noseCone_2612060026
 	partName = Part
-	persistentId = 2612060025
+	persistentId = 2612060026
 	rot = 0,0,0,1
 	attRot = 0,0,0,1
 	attRot0 = 0,0,0,1
@@ -2658,7 +3035,7 @@ PART
 	modSize = 0,0,0
 	attPos = 0,3.92,0
 	attPos0 = 0,3.92,0
-	attN = bottom01,solidBooster1-1_2612060024
+	attN = bottom01,solidBooster1-1_2612060025
 	pos = -2.09,11.355,0
 	EVENTS
 	{
@@ -2683,9 +3060,9 @@ PART
 }
 PART
 {
-	part = sepMotor1_2612060026
+	part = sepMotor1_2612060027
 	partName = Part
-	persistentId = 2612060026
+	persistentId = 2612060027
 	rot = -0.653281482,0.653281482,0.27059805,-0.27059805
 	attRot = -0.653281482,0.653281482,0.27059805,-0.27059805
 	attRot0 = -0.653281482,0.653281482,0.27059805,-0.27059805
@@ -2693,9 +3070,9 @@ PART
 	symMethod = Radial
 	autostrutMode = Grandparent
 	rigidAttachment = False
-	istg = 3
+	istg = 4
 	resPri = 0
-	dstg = 3
+	dstg = 4
 	sidx = -1
 	sqor = -1
 	sepI = -1
@@ -2706,7 +3083,7 @@ PART
 	attPos = -0.44,0,-0.44
 	attPos0 = -0.44,0,-0.44
 	attm = 1
-	srfN = srfAttach,solidBooster1-1_2612060024
+	srfN = srfAttach,solidBooster1-1_2612060025
 	pos = -2.53,7.435,-0.44
 	EVENTS
 	{
@@ -2742,9 +3119,9 @@ PART
 }
 PART
 {
-	part = sepMotor1_2612060027
+	part = sepMotor1_2612060028
 	partName = Part
-	persistentId = 2612060027
+	persistentId = 2612060028
 	rot = -0.27059805,-0.27059805,0.653281482,0.653281482
 	attRot = -0.27059805,-0.27059805,0.653281482,0.653281482
 	attRot0 = -0.27059805,-0.27059805,0.653281482,0.653281482
@@ -2752,9 +3129,9 @@ PART
 	symMethod = Radial
 	autostrutMode = Grandparent
 	rigidAttachment = False
-	istg = 3
+	istg = 4
 	resPri = 0
-	dstg = 3
+	dstg = 4
 	sidx = -1
 	sqor = -1
 	sepI = -1
@@ -2765,7 +3142,7 @@ PART
 	attPos = -0.44,0,0.44
 	attPos0 = -0.44,0,0.44
 	attm = 1
-	srfN = srfAttach,solidBooster1-1_2612060024
+	srfN = srfAttach,solidBooster1-1_2612060025
 	pos = -2.53,7.435,0.44
 	EVENTS
 	{
@@ -2801,9 +3178,9 @@ PART
 }
 PART
 {
-	part = radialDecoupler_2612060028
+	part = radialDecoupler_2612060029
 	partName = Part
-	persistentId = 2612060028
+	persistentId = 2612060029
 	rot = 0,1,0,0
 	attRot = 0,1,0,0
 	attRot0 = 0,1,0,0
@@ -2811,9 +3188,9 @@ PART
 	symMethod = Radial
 	autostrutMode = Grandparent
 	rigidAttachment = False
-	istg = 3
+	istg = 4
 	resPri = 0
-	dstg = 3
+	dstg = 4
 	sidx = -1
 	sqor = -1
 	sepI = -1
@@ -2824,8 +3201,8 @@ PART
 	attPos = 1.25,1,0
 	attPos0 = 1.25,1,0
 	attm = 1
-	srfN = srfAttach,Rockomax32.BW_2612060010
-	link = solidBooster1-1_2612060029
+	srfN = srfAttach,Rockomax32.BW_2612060011
+	link = solidBooster1-1_2612060030
 	pos = 1.25,6.735,0
 	EVENTS
 	{
@@ -2908,9 +3285,9 @@ PART
 }
 PART
 {
-	part = solidBooster1-1_2612060029
+	part = solidBooster1-1_2612060030
 	partName = Part
-	persistentId = 2612060029
+	persistentId = 2612060030
 	rot = 0,0.707106781,0,0.707106781
 	attRot = 0,0.707106781,0,0.707106781
 	attRot0 = 0,0.707106781,0,0.707106781
@@ -2918,9 +3295,9 @@ PART
 	symMethod = Radial
 	autostrutMode = Grandparent
 	rigidAttachment = False
-	istg = 4
+	istg = 5
 	resPri = 0
-	dstg = 4
+	dstg = 5
 	sidx = -1
 	sqor = -1
 	sepI = -1
@@ -2931,11 +3308,11 @@ PART
 	attPos = 0.84,0.7,0
 	attPos0 = 0.84,0.7,0
 	attm = 1
-	srfN = srfAttach,radialDecoupler_2612060028
-	link = noseCone_2612060030
-	attN = top,noseCone_2612060030
-	link = sepMotor1_2612060031
+	srfN = srfAttach,radialDecoupler_2612060029
+	link = noseCone_2612060031
+	attN = top,noseCone_2612060031
 	link = sepMotor1_2612060032
+	link = sepMotor1_2612060033
 	pos = 2.09,7.435,0
 	EVENTS
 	{
@@ -3040,9 +3417,9 @@ PART
 }
 PART
 {
-	part = noseCone_2612060030
+	part = noseCone_2612060031
 	partName = Part
-	persistentId = 2612060030
+	persistentId = 2612060031
 	rot = 0,0,0,1
 	attRot = 0,0,0,1
 	attRot0 = 0,0,0,1
@@ -3063,7 +3440,7 @@ PART
 	modSize = 0,0,0
 	attPos = 0,3.92,0
 	attPos0 = 0,3.92,0
-	attN = bottom01,solidBooster1-1_2612060029
+	attN = bottom01,solidBooster1-1_2612060030
 	pos = 2.09,11.355,0
 	EVENTS
 	{
@@ -3088,9 +3465,9 @@ PART
 }
 PART
 {
-	part = sepMotor1_2612060031
+	part = sepMotor1_2612060032
 	partName = Part
-	persistentId = 2612060031
+	persistentId = 2612060032
 	rot = 0.653281482,0.653281482,0.27059805,0.27059805
 	attRot = 0.653281482,0.653281482,0.27059805,0.27059805
 	attRot0 = 0.653281482,0.653281482,0.27059805,0.27059805
@@ -3098,9 +3475,9 @@ PART
 	symMethod = Radial
 	autostrutMode = Grandparent
 	rigidAttachment = False
-	istg = 3
+	istg = 4
 	resPri = 0
-	dstg = 3
+	dstg = 4
 	sidx = -1
 	sqor = -1
 	sepI = -1
@@ -3111,7 +3488,7 @@ PART
 	attPos = 0.44,0,-0.44
 	attPos0 = 0.44,0,-0.44
 	attm = 1
-	srfN = srfAttach,solidBooster1-1_2612060029
+	srfN = srfAttach,solidBooster1-1_2612060030
 	pos = 2.53,7.435,-0.44
 	EVENTS
 	{
@@ -3147,9 +3524,9 @@ PART
 }
 PART
 {
-	part = sepMotor1_2612060032
+	part = sepMotor1_2612060033
 	partName = Part
-	persistentId = 2612060032
+	persistentId = 2612060033
 	rot = -0.27059805,0.27059805,-0.653281482,0.653281482
 	attRot = -0.27059805,0.27059805,-0.653281482,0.653281482
 	attRot0 = -0.27059805,0.27059805,-0.653281482,0.653281482
@@ -3157,9 +3534,9 @@ PART
 	symMethod = Radial
 	autostrutMode = Grandparent
 	rigidAttachment = False
-	istg = 3
+	istg = 4
 	resPri = 0
-	dstg = 3
+	dstg = 4
 	sidx = -1
 	sqor = -1
 	sepI = -1
@@ -3170,7 +3547,7 @@ PART
 	attPos = 0.44,0,0.44
 	attPos0 = 0.44,0,0.44
 	attm = 1
-	srfN = srfAttach,solidBooster1-1_2612060029
+	srfN = srfAttach,solidBooster1-1_2612060030
 	pos = 2.53,7.435,0.44
 	EVENTS
 	{
@@ -3206,9 +3583,9 @@ PART
 }
 PART
 {
-	part = R8winglet_2612060033
+	part = R8winglet_2612060034
 	partName = Part
-	persistentId = 2612060033
+	persistentId = 2612060034
 	rot = 0,0.382683432,0,0.923879533
 	attRot = 0,0.382683432,0,0.923879533
 	attRot0 = 0,0.382683432,0,0.923879533
@@ -3229,89 +3606,8 @@ PART
 	attPos = -1.16672619,-1.1,1.16672619
 	attPos0 = -1.16672619,-1.1,1.16672619
 	attm = 1
-	srfN = srfAttach,Rockomax32.BW_2612060010
+	srfN = srfAttach,Rockomax32.BW_2612060011
 	pos = -1.16672619,4.635,1.16672619
-	EVENTS
-	{
-	}
-	ACTIONS
-	{
-	}
-	PARTDATA
-	{
-	}
-	MODULE
-	{
-		name = ModuleControlSurface
-		isEnabled = True
-		mirrorDeploy = False
-		usesMirrorDeploy = True
-		ignorePitch = False
-		ignoreYaw = False
-		ignoreRoll = False
-		deploy = False
-		deployInvert = False
-		partDeployInvert = False
-		authorityLimiter = 100
-		stagingEnabled = True
-		EVENTS
-		{
-		}
-		ACTIONS
-		{
-			ActionToggle
-			{
-				wasActiveBeforePartWasAdjusted = False
-				actionGroup = None
-			}
-			ActionExtend
-			{
-				wasActiveBeforePartWasAdjusted = False
-				actionGroup = None
-			}
-			ActionRetract
-			{
-				wasActiveBeforePartWasAdjusted = False
-				actionGroup = None
-			}
-		}
-		UPGRADESAPPLIED
-		{
-		}
-	}
-	MODULE
-	{
-		name = ModuleCargoPart
-		isEnabled = True
-	}
-}
-PART
-{
-	part = R8winglet_2612060034
-	partName = Part
-	persistentId = 2612060034
-	rot = 0,0.923879533,0,0.382683432
-	attRot = 0,0.923879533,0,0.382683432
-	attRot0 = 0,0.923879533,0,0.382683432
-	mir = 1,1,1
-	symMethod = Radial
-	autostrutMode = Grandparent
-	rigidAttachment = False
-	istg = -1
-	resPri = 0
-	dstg = 0
-	sidx = -1
-	sqor = -1
-	sepI = -1
-	sameVesselCollision = False
-	modCost = 0
-	modMass = 0
-	modSize = 0,0,0
-	attPos = 1.16672619,-1.1,1.16672619
-	attPos0 = 1.16672619,-1.1,1.16672619
-	attm = 1
-	srfN = srfAttach,Rockomax32.BW_2612060010
-	pos = 1.16672619,4.635,1.16672619
 	EVENTS
 	{
 	}
@@ -3371,9 +3667,9 @@ PART
 	part = R8winglet_2612060035
 	partName = Part
 	persistentId = 2612060035
-	rot = 0,0.923879533,0,-0.382683432
-	attRot = 0,0.923879533,0,-0.382683432
-	attRot0 = 0,0.923879533,0,-0.382683432
+	rot = 0,0.923879533,0,0.382683432
+	attRot = 0,0.923879533,0,0.382683432
+	attRot0 = 0,0.923879533,0,0.382683432
 	mir = 1,1,1
 	symMethod = Radial
 	autostrutMode = Grandparent
@@ -3388,11 +3684,11 @@ PART
 	modCost = 0
 	modMass = 0
 	modSize = 0,0,0
-	attPos = 1.16672619,-1.1,-1.16672619
-	attPos0 = 1.16672619,-1.1,-1.16672619
+	attPos = 1.16672619,-1.1,1.16672619
+	attPos0 = 1.16672619,-1.1,1.16672619
 	attm = 1
-	srfN = srfAttach,Rockomax32.BW_2612060010
-	pos = 1.16672619,4.635,-1.16672619
+	srfN = srfAttach,Rockomax32.BW_2612060011
+	pos = 1.16672619,4.635,1.16672619
 	EVENTS
 	{
 	}
@@ -3452,6 +3748,87 @@ PART
 	part = R8winglet_2612060036
 	partName = Part
 	persistentId = 2612060036
+	rot = 0,0.923879533,0,-0.382683432
+	attRot = 0,0.923879533,0,-0.382683432
+	attRot0 = 0,0.923879533,0,-0.382683432
+	mir = 1,1,1
+	symMethod = Radial
+	autostrutMode = Grandparent
+	rigidAttachment = False
+	istg = -1
+	resPri = 0
+	dstg = 0
+	sidx = -1
+	sqor = -1
+	sepI = -1
+	sameVesselCollision = False
+	modCost = 0
+	modMass = 0
+	modSize = 0,0,0
+	attPos = 1.16672619,-1.1,-1.16672619
+	attPos0 = 1.16672619,-1.1,-1.16672619
+	attm = 1
+	srfN = srfAttach,Rockomax32.BW_2612060011
+	pos = 1.16672619,4.635,-1.16672619
+	EVENTS
+	{
+	}
+	ACTIONS
+	{
+	}
+	PARTDATA
+	{
+	}
+	MODULE
+	{
+		name = ModuleControlSurface
+		isEnabled = True
+		mirrorDeploy = False
+		usesMirrorDeploy = True
+		ignorePitch = False
+		ignoreYaw = False
+		ignoreRoll = False
+		deploy = False
+		deployInvert = False
+		partDeployInvert = False
+		authorityLimiter = 100
+		stagingEnabled = True
+		EVENTS
+		{
+		}
+		ACTIONS
+		{
+			ActionToggle
+			{
+				wasActiveBeforePartWasAdjusted = False
+				actionGroup = None
+			}
+			ActionExtend
+			{
+				wasActiveBeforePartWasAdjusted = False
+				actionGroup = None
+			}
+			ActionRetract
+			{
+				wasActiveBeforePartWasAdjusted = False
+				actionGroup = None
+			}
+		}
+		UPGRADESAPPLIED
+		{
+		}
+	}
+	MODULE
+	{
+		name = ModuleCargoPart
+		isEnabled = True
+	}
+}
+PART
+{
+	part = R8winglet_2612060037
+	partName = Part
+	persistentId = 2612060037
 	rot = 0,0.382683432,0,-0.923879533
 	attRot = 0,0.382683432,0,-0.923879533
 	attRot0 = 0,0.382683432,0,-0.923879533
@@ -3472,7 +3849,7 @@ PART
 	attPos = -1.16672619,-1.1,-1.16672619
 	attPos0 = -1.16672619,-1.1,-1.16672619
 	attm = 1
-	srfN = srfAttach,Rockomax32.BW_2612060010
+	srfN = srfAttach,Rockomax32.BW_2612060011
 	pos = -1.16672619,4.635,-1.16672619
 	EVENTS
 	{

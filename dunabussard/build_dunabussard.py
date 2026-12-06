@@ -250,19 +250,21 @@ def main(ksp_dir=None):
 
     # Dunabussard: unmanned Duna lander on the proven Munfalke launcher.
     # Lander (stage 1 engine): probe core, Mk16 + 2 Mk2-R chutes, FL-T200, Terrier, LT-2 legs.
+    # Payload fairing around lander + separator, jettisoned in stage 3 above the atmosphere.
     # Transfer (stage 2 engine): FL-T800 + Terrier for ejection, corrections AND Duna capture.
     probe=add('probeStackSmall',(0,28,0),group='lander')
     stack(probe,'parachuteSingle',0,'lander',up=True)
     lander=stack(probe,'fuelTankSmall')
     engine=stack(lander,'liquidEngine3.v2',1)
     t_sep=stack(engine,'Decoupler.1',1,'transfer')
-    transfer=stack(t_sep,'fuelTank.long',group='transfer')
+    fairing=stack(t_sep,'fairingSize1',3,'transfer')
+    transfer=stack(fairing,'fuelTank.long',group='transfer')
     t_engine=stack(transfer,'liquidEngine3.v2',2,'transfer')
     core_sep=stack(t_engine,'Decoupler.1',2,'core')
     adapter=stack(core_sep,'largeAdapter',group='core')
     core1=stack(adapter,'Rockomax32.BW',group='core')
     core2=stack(core1,'Rockomax32.BW',group='core')
-    core_engine=stack(core2,'engineLargeSkipper.v2',4,'core')
+    core_engine=stack(core2,'engineLargeSkipper.v2',5,'core')
 
     def yaw(deg):
         a=math.radians(deg)
@@ -287,19 +289,31 @@ def main(ksp_dir=None):
     # DTS-M1: ~50 Gm range, enough for Kerbin-Duna with the tracking station. Retracted at launch.
     radial(lander,'mediumDishAntenna',around(.626,225,0.0),yaw(225))
 
+    # Fairing shape (h above the base origin, radius). Measured in KSP 1.12.5 from the
+    # parts' bounding boxes: payload reaches 2.88 m (Mk16 top), radius up to 1.18 m
+    # (retracted LT-2 legs, DTS-M1). >= 0.15 m clearance; stock limits: r <= 1.5 m,
+    # sections 0.2-2 m apart.
+    profile=[(0,.625),(.5,1.05),(1.1,1.35),(2.1,1.35),(3.1,1.35),(3.6,1.0),(3.95,.55),(4.15,.2)]
+    module=next(m for m in parts[fairing].nodes('MODULE') if m.get('name')=='ModuleProceduralFairing')
+    module.children=[c for c in module.children if c.name!='XSECTION']
+    for h,r in profile:
+        module.children.append(Node('XSECTION',[('h',f'{h:g}'),('r',f'{r:g}')]))
+    module.set('nArcs',2)
+    module.set('fsm','st_idle')
+
     # Launcher identical to Munfalke 1 (so its tested ascent logic applies).
     for sign in (-1,1):
         dec=radial(core2,'radialDecoupler',(sign*1.25,1.0,0),
-                   identity if sign<0 else (0,1,0,0),3,'booster')
+                   identity if sign<0 else (0,1,0,0),4,'booster')
         booster=radial(dec,'solidBooster1-1',(sign*.84,.7,0),
-                       (0,sign*math.sqrt(.5),0,math.sqrt(.5)),4,'booster')
+                       (0,sign*math.sqrt(.5),0,math.sqrt(.5)),5,'booster')
         stack(booster,'noseCone',group='booster',up=True)
         for side in (-1, 1):
             a = sign * side * math.pi / 4
             q = qmul((0, math.sin(a/2), 0, math.cos(a/2)), (0, 0, -sign*math.sqrt(.5), math.sqrt(.5)))
             if side < 0:
                 q = qmul(q, (0, 1, 0, 0))
-            radial(booster, 'sepMotor1', (sign*.44, 0, side*.44), q, 3, 'booster')
+            radial(booster, 'sepMotor1', (sign*.44, 0, side*.44), q, 4, 'booster')
     for angle in (45,135,225,315):
         a=math.radians(angle)
         radial(core2,'R8winglet',(-1.65*math.cos(a),-1.1,1.65*math.sin(a)),yaw(angle),group='core')
@@ -323,7 +337,8 @@ def main(ksp_dir=None):
             if k in ('attN','srfN'): assert v.split(',')[1] in identifiers
         if info[i]['parent'] is not None:
             assert info[i]['parent']<i
-    stage_names={4:'Skipper + 2 Thumper: launch',3:'Separate boosters + ignite 4 Sepratrons',
+    stage_names={5:'Skipper + 2 Thumper: launch',4:'Separate boosters + ignite 4 Sepratrons',
+                 3:'Jettison payload fairing (above the atmosphere)',
                  2:'Separate core + ignite transfer Terrier',
                  1:'Separate transfer stage + ignite lander Terrier',0:'All three parachutes'}
     active_stages={int(p.get('istg')) for p in parts if int(p.get('istg'))>=0}
@@ -354,6 +369,7 @@ def main(ksp_dir=None):
             'lander_duna_twr':round(60/(landwet*2.94),2),
             'lander_landed_mass_t':round(land['dry'],3),
             'parachutes':3,
+            'fairing':{'profile_h_r_m':profile,'payload_top_m':2.88,'payload_radius_m':1.18},
             'ideal_vacuum_delta_v_m_s':{'parallel_booster_burn':round(boostdv),
                 'remaining_core':round(coredv),
                 'transfer':round(dv(345,transwet,trans['propellant'])),
@@ -370,7 +386,7 @@ def main(ksp_dir=None):
     assert d['lander'] > 2*need['landing'], d
     assert report['lander_duna_twr']>3
     craft=Node('ROOT', [('ship','Dunabussard'),('version','1.12.5'),
-        ('description','Unmanned Duna lander (probe) on the Munfalke 1 launcher, flown by kRPC (github.com/toczler/ksp-dunabussard). Stages: 4 launch, 3 boosters, 2 core off + transfer Terrier (ejection, corrections, capture), 1 transfer off + lander Terrier, 0 three parachutes. G = landing legs. Keep the DTS-M1 dish retracted in atmosphere.'),
+        ('description','Unmanned Duna lander (probe) on the Munfalke 1 launcher, flown by kRPC (github.com/toczler/ksp-dunabussard). Stages: 5 launch, 4 boosters, 3 fairing, 2 core off + transfer Terrier (ejection, corrections, capture), 1 transfer off + lander Terrier, 0 three parachutes. G = landing legs. Keep the DTS-M1 dish retracted in atmosphere.'),
         ('type','VAB'),('size',fmt((6, max(x['pos'][1] for x in info)+1,4))),
         ('steamPublishedFileId','0'),('persistentId','2612060999'),('rot','0,0,0,1'),
         ('missionFlag','Squad/Flags/default'),('vesselType','Probe')],parts)

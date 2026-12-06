@@ -21,12 +21,17 @@ class Craft(unittest.TestCase):
         self.assertEqual(tree.get("ship"), "Dunabussard")
         self.assertEqual(tree.get("vesselType"), "Probe")
         stages = {int(p.get("istg")) for p in parts if int(p.get("istg")) >= 0}
-        self.assertEqual(stages, {0, 1, 2, 3, 4})
+        self.assertEqual(stages, {0, 1, 2, 3, 4, 5})
         names = [p.get("part").rsplit("_", 1)[0] for p in parts]
         self.assertEqual(names.count("parachuteSingle") + names.count("parachuteRadial"), 3)
         self.assertEqual(names.count("landingLeg1-2"), 4)
         self.assertIn("probeStackSmall", names)
         self.assertNotIn("mk1pod.v2", names)          # unmanned
+        self.assertEqual(names.count("fairingSize1"), 1)
+        fairing = next(p for p in parts if p.get("part").startswith("fairingSize1_"))
+        xs = [x for m in fairing.nodes("MODULE") for x in m.nodes("XSECTION")]
+        self.assertGreaterEqual(max(float(x.get("r")) for x in xs), 1.18 + 0.15)
+        self.assertLessEqual(max(float(x.get("r")) for x in xs), 1.5)
 
     def test_every_window_is_covered_by_the_transfer_stage(self):
         system = plan.stock_system(0.0)
