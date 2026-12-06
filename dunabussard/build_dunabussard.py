@@ -251,7 +251,7 @@ def main(ksp_dir=None):
         return i
 
     # Dunabussard: unmanned Duna lander on the proven Munfalke launcher.
-    # Lander (stage 1 engine): probe core, Mk16 + 2 Mk2-R chutes, FL-T200, Terrier, LT-2 legs.
+    # Lander (stage 1 engine): probe core, Mk16 chute, FL-T200, Terrier, LT-2 legs.
     # Payload fairing around lander + separator, jettisoned in stage 3 above the atmosphere.
     # Transfer (stage 2 engine): FL-T800 + Terrier for ejection, corrections AND Duna capture.
     probe=add('probeStackSmall',(0,28,0),group='lander')
@@ -281,9 +281,8 @@ def main(ksp_dir=None):
     leg_quat=(-0.30070594,0,0,0.953716934)
     for angle in (45,135,225,315):
         radial(lander,'landingLeg1-2',around(.85,angle,-0.61),qmul(yaw(angle),leg_quat))
-    # Duna's air is thin: two radial chutes help the Mk16 on top (all open in stage 0).
-    for angle in (0,180):
-        radial(lander,'parachuteRadial',around(.626,angle,.15),yaw(angle),0)
+    # One Mk16 on top is enough: flight 2 (06.12.2026) landed with 1564 m/s left in the
+    # lander, and two extra radial Mk2-R chutes only tangled with the Mk16's canopy.
     for angle in (90,270):
         radial(lander,'solarPanels5',around(.626,angle,.1),yaw(angle))
     radial(lander,'batteryPack',around(.626,135,0.0),yaw(135))
@@ -350,7 +349,7 @@ def main(ksp_dir=None):
     stage_names={5:'Skipper + 2 Thumper: launch',4:'Separate boosters + ignite 4 Sepratrons',
                  3:'Jettison payload fairing (above the atmosphere)',
                  2:'Separate core + ignite transfer Terrier',
-                 1:'Separate transfer stage + ignite lander Terrier',0:'All three parachutes'}
+                 1:'Separate transfer stage + ignite lander Terrier',0:'Parachute'}
     active_stages={int(p.get('istg')) for p in parts if int(p.get('istg'))>=0}
     assert active_stages==set(stage_names), active_stages
 
@@ -380,7 +379,7 @@ def main(ksp_dir=None):
             'sea_level_launch_twr':round((650*280/320+600*175/210)/(wet*9.80665),2),
             'lander_duna_twr':round(60/(landwet*2.94),2),
             'lander_landed_mass_t':round(land['dry'],3),
-            'parachutes':3,
+            'parachutes':1,
             'fairing':{'profile_h_r_m':profile,'payload_top_m':2.88,'payload_radius_m':1.18},
             'ideal_vacuum_delta_v_m_s':{'parallel_booster_burn':round(boostdv),
                 'remaining_core':round(coredv),
@@ -398,7 +397,7 @@ def main(ksp_dir=None):
     assert d['lander'] > 2*need['landing'], d
     assert report['lander_duna_twr']>3
     craft=Node('ROOT', [('ship','Dunabussard'),('version','1.12.5'),
-        ('description','Unmanned Duna lander (probe) on the Munfalke 1 launcher, flown by kRPC (github.com/toczler/ksp-dunabussard). Stages: 5 launch (2 launch clamps supply ground power on the pad), 4 boosters, 3 fairing, 2 core off + transfer Terrier (ejection, corrections, capture), 1 transfer off + lander Terrier, 0 three parachutes. G = landing legs. Keep the DTS-M1 dish retracted in atmosphere.'),
+        ('description','Unmanned Duna lander (probe) on the Munfalke 1 launcher, flown by kRPC (github.com/toczler/ksp-dunabussard). Stages: 5 launch (2 launch clamps supply ground power on the pad), 4 boosters, 3 fairing, 2 core off + transfer Terrier (ejection, corrections, capture), 1 transfer off + lander Terrier, 0 parachute. G = landing legs. Keep the DTS-M1 dish retracted in atmosphere.'),
         ('type','VAB'),('size',fmt((6, max(x['pos'][1] for x in info)+1,4))),
         ('steamPublishedFileId','0'),('persistentId','2612060999'),('rot','0,0,0,1'),
         ('missionFlag','Squad/Flags/default'),('vesselType','Probe')],parts)

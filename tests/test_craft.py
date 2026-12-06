@@ -23,7 +23,8 @@ class Craft(unittest.TestCase):
         stages = {int(p.get("istg")) for p in parts if int(p.get("istg")) >= 0}
         self.assertEqual(stages, {0, 1, 2, 3, 4, 5})
         names = [p.get("part").rsplit("_", 1)[0] for p in parts]
-        self.assertEqual(names.count("parachuteSingle") + names.count("parachuteRadial"), 3)
+        self.assertEqual(names.count("parachuteSingle"), 1)
+        self.assertNotIn("parachuteRadial", names)
         self.assertEqual(names.count("landingLeg1-2"), 4)
         self.assertIn("probeStackSmall", names)
         self.assertNotIn("mk1pod.v2", names)          # unmanned

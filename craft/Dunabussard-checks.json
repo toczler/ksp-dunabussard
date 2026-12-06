@@ -1,12 +1,12 @@
 {
   "craft": "Dunabussard",
-  "part_count": 40,
+  "part_count": 38,
   "crew": 0,
-  "mass_t": 62.85,
-  "sea_level_launch_twr": 1.73,
-  "lander_duna_twr": 8.18,
-  "lander_landed_mass_t": 1.495,
-  "parachutes": 3,
+  "mass_t": 62.65,
+  "sea_level_launch_twr": 1.74,
+  "lander_duna_twr": 8.89,
+  "lander_landed_mass_t": 1.295,
+  "parachutes": 1,
   "fairing": {
     "profile_h_r_m": [
       [
@@ -46,10 +46,10 @@
     "payload_radius_m": 1.18
   },
   "ideal_vacuum_delta_v_m_s": {
-    "parallel_booster_burn": 1022,
-    "remaining_core": 2919,
-    "transfer": 2523,
-    "lander": 1733
+    "parallel_booster_burn": 1026,
+    "remaining_core": 2944,
+    "transfer": 2626,
+    "lander": 1936
   },
   "needed_m_s": {
     "ejection": 1055,
@@ -60,8 +60,8 @@
   },
   "masses_t": {
     "lander": {
-      "wet": 2.4949999999999997,
-      "dry": 1.4949999999999999,
+      "wet": 2.2949999999999995,
+      "dry": 1.2949999999999997,
       "propellant": 1.0
     },
     "transfer": {
@@ -86,7 +86,7 @@
     "3": "Jettison payload fairing (above the atmosphere)",
     "2": "Separate core + ignite transfer Terrier",
     "1": "Separate transfer stage + ignite lander Terrier",
-    "0": "All three parachutes"
+    "0": "Parachute"
   },
   "validation": "Part/module availability, unique IDs, attachment graph, stage assignments and propellant mass checked by this script."
 }

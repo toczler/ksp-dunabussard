@@ -41,7 +41,7 @@ else:
 
 ROOT = Path(__file__).resolve().parent
 VESSEL = "Dunabussard"
-PART_COUNT = 40            # on the pad, with the two launch clamps
+PART_COUNT = 38            # on the pad, with the two launch clamps
 ENGINE_COUNT = 9            # Skipper, 2 Thumpers, 4 Sepratrons, 2 Terriers
 G0 = 9.80665
 
@@ -57,6 +57,7 @@ DUNA_MU, DUNA_RADIUS, DUNA_ATMOSPHERE = 3.0136321e11, 320_000.0, 50_000.0   # st
 CHUTE_MIN_PRESSURE = 0.01   # atm; Duna's surface has only ~0.067 atm
 TRANSFER_STAGE_DV = 2350.0  # usable transfer-stage delta-v (2,523 ideal, minus margin)
 BURN_LEAD = 180.0           # real alignment time before ignition (small reaction wheel)
+MOON_PENALTY = 100.0       # m/s added to a course through a moon's sphere of influence
 
 # Order of the phases. A goal stops the autopilot when this phase is reached.
 PHASES = ("launch", "eject", "depart", "cruise", "capture", "duna_orbit",
@@ -101,10 +102,14 @@ def mission_phase(s: State) -> str:
         if s.situation == "pre_launch" and s.stage == 6:
             return "launch"
         if flying and s.stage in (2, 3, 4):
-            if s.leaving:
+            # 06.12.2026 (flight 3): right after the PostBurn save kRPC briefly
+            # had no next patch; a hyperbolic orbit around Kerbin leaves anyway.
+            if s.leaving or s.eccentricity >= 1:
                 return "depart"
             if s.periapsis > 70_000 and s.eccentricity < 1:
                 return "eject"
+    if s.body in ("Mun", "Minmus") and s.stage == 2 and s.situation == "escaping":
+        return "depart"      # an unplanned flyby on the way out (flight 3)
     if s.body == "Sun" and s.stage == 2:
         return "cruise"
     if s.body == "Duna":
@@ -161,6 +166,11 @@ def burn_tolerance(delta_v):
     return min(.5, max(.05, .02 * delta_v))
 
 
+def residual_is_noise(remaining, delta_v):
+    """The rest of a burn whose direction no longer means much: < 10 %, >= 1 m/s."""
+    return remaining < max(1.0, .1 * delta_v)
+
+
 def check_burn_time(now, planned_start):
     if now > planned_start + 2:
         raise FlightError(f"Maneuver missed by {now - planned_start:.1f} game seconds; "
@@ -189,11 +199,14 @@ def deorbit_delta_v(mu, radius, sma, target_periapsis_radius):
 class Course:
     """Predicted arrival at Duna. periapsis is set when the trajectory enters
     Duna's sphere of influence; otherwise miss is the closest approach distance.
-    v_inf: speed relative to Duna on arrival; time_to_go: seconds until then."""
+    v_inf: speed relative to Duna on arrival; time_to_go: seconds until then.
+    flyby: name of a moon (Mun, Minmus, Ike) whose sphere of influence the
+    trajectory crosses on the way, or None."""
     periapsis: float | None = None
     miss: float | None = None
     v_inf: float | None = None
     time_to_go: float | None = None
+    flyby: str | None = None
 
 
 def course_cost(course, delta_v, mu=DUNA_MU, radius=DUNA_RADIUS):
@@ -225,6 +238,12 @@ def course_cost(course, delta_v, mu=DUNA_MU, radius=DUNA_RADIUS):
         # the ground. 1 m/s per km, however far away Duna still is (06.12.2026:
         # a 0.8 m/s correction aimed at 48 km because the time-scaled term was tiny).
         fix += (low - course.periapsis) / 1000.0
+    if course.flyby:
+        # 06.12.2026 (flight 2): an Ike flyby bent the arrival after the capture
+        # was planned; the warp stopped at Ike's border and the burn no longer fit.
+        # Flight 3: the ejection passed the Mun and left Kerbin far too fast.
+        # Steering past a moon costs a few m/s at most.
+        fix += MOON_PENALTY
     sma = -mu / max(course.v_inf, 1.0) ** 2
     capture = -capture_delta_v(mu, radius + periapsis, sma, radius + max(CAPTURE_APOAPSIS, periapsis + 50_000))
     return abs(delta_v) + capture + fix
@@ -258,15 +277,46 @@ def compass_search(evaluate, start, steps, max_evals=500):
     return best_x, best, evals
 
 
-def braking_needed(surface_altitude, speed, maximum_acceleration, gravity,
-                   margin=1.6, floor=1500.0):
-    """Too fast for the remaining height (parachutes not counted): brake now."""
+def braking_needed(surface_altitude, speed, vertical_speed, maximum_acceleration, gravity,
+                   margin=1.6, floor=1500.0, low_altitude=8000.0, low_speed=300.0):
+    """Brake now? Only the sink rate has to be stopped by the engine: the air
+    takes away most of the horizontal speed. 06.12.2026: the first rule used the
+    total speed and started braking at 36.5 km with ~990 m/s, which cost ~1,000
+    m/s of the lander's 1,733. Hard limit: never faster than 300 m/s below 8 km."""
     if speed < 70:
         return False
     usable = maximum_acceleration - gravity
     if usable <= 0:
         return True
-    return surface_altitude < speed * speed / (2 * usable) * margin + floor
+    sink = max(0.0, -vertical_speed)
+    if surface_altitude < sink * sink / (2 * usable) * margin + floor:
+        return True
+    return surface_altitude < low_altitude and speed > low_speed
+
+
+def final_approach_needed(surface_altitude, speed, vertical_speed, maximum_acceleration, gravity,
+                          margin=2.5, floor=300.0):
+    """Hand over from retrograde braking to the touchdown controller. Braking
+    along retrograde mostly removes the horizontal speed; 06.12.2026 (flight 3)
+    the sink rate stayed at ~130 m/s down to 290 m above a slope, and only the
+    300 m floor switched over. Now: as soon as the ground is closer than 2.5x
+    the vertical stopping distance (plus 300 m)."""
+    if speed < 50 or surface_altitude < floor:
+        return True
+    usable = maximum_acceleration - gravity
+    if usable <= 0:
+        return True
+    sink = max(0.0, -vertical_speed)
+    return surface_altitude < sink * sink / (2 * usable) * margin + floor
+
+
+def turning_throttle(throttle, error_degrees):
+    """Throttle while the lander still turns towards the commanded direction."""
+    if not math.isfinite(error_degrees) or error_degrees <= 20:
+        return throttle
+    if error_degrees >= 90:
+        return min(throttle, .05)    # it would push the wrong way
+    return throttle * max(.1, math.cos(math.radians(error_degrees)))
 
 
 def descent_command(altitude, velocity, gravity, maximum_acceleration):
@@ -582,6 +632,20 @@ class Mission:
         return rocket_delta_v(mass, prop, 345)
 
     def burn(self, node, target_reached=None, guard_periapsis=True, lander_fallback=False):
+        """Run _burn; on any error remove the node, so a restart does not find it.
+        06.12.2026 (flight 2): an alignment timeout before ignition left the
+        capture node behind; it had to be removed by hand."""
+        try:
+            return self._burn(node, target_reached, guard_periapsis, lander_fallback)
+        except BaseException:
+            self.v.control.throttle = 0
+            try:
+                node.remove()
+            except Exception:
+                pass
+            raise
+
+    def _burn(self, node, target_reached, guard_periapsis, lander_fallback):
         """Execute a maneuver node with the active engine. Returns False when the
         burn had to be cut short because the periapsis dropped towards the air.
         lander_fallback (Duna capture only): if the transfer stage runs dry, drop
@@ -603,6 +667,12 @@ class Mission:
         if start - BURN_LEAD > self.sc.ut + 1:
             self.warp(start - BURN_LEAD, v.orbit.body.name)
         self.align(node.reference_frame, (0, 1, 0))
+        # Aligned early (the reaction wheel is small); the rest of the wait in
+        # warp, which freezes the attitude, then a quick check. Saves ~2.5 real
+        # minutes per burn.
+        if start - self.sc.ut > 45:
+            self.warp(start - 30, v.orbit.body.name)
+            self.align(node.reference_frame, (0, 1, 0), timeout=25)
         now = self.sc.ut
         check_burn_time(now, start)
         deadline = time.monotonic() + duration * 3 + BURN_LEAD + 60
@@ -646,6 +716,12 @@ class Mission:
                 error = v.auto_pilot.error
                 if not math.isfinite(error) or error > 10:
                     v.control.throttle = 0
+                    if residual_is_noise(remaining, dv):
+                        # 06.12.2026: the last tenths of a 4.3 m/s correction swing
+                        # in all directions; that is the end of the burn, not a fault.
+                        self.emit("burn_residual_left", remaining_delta_v=remaining,
+                                  alignment_error=error)
+                        break
                     raise FlightError(f"Alignment lost during the burn ({error:.1f}°).")
                 if safe_periapsis is not None and v.orbit.periapsis_altitude < safe_periapsis:
                     self.emit("burn_cut_short", periapsis=v.orbit.periapsis_altitude,
@@ -664,9 +740,30 @@ class Mission:
         self.save("PostBurn")
         return True
 
+    @staticmethod
+    def moon_on_the_way(orbit):
+        """First moon whose sphere of influence the patches enter before the Duna
+        periapsis (Mun or Minmus on the way out, Ike on the way in), or None."""
+        start = orbit.body.name
+        patch = orbit
+        for _ in range(8):
+            patch = patch.next_orbit
+            if patch is None:
+                return None
+            name = patch.body.name
+            if name not in (start, "Kerbin", "Sun", "Duna"):
+                return name
+            if name == "Duna":
+                after = patch.next_orbit
+                if after is not None and after.body.name not in ("Sun", "Duna"):
+                    return after.body.name
+                return None
+        return None
+
     def trajectory(self, orbit):
         """Predicted arrival at Duna (Course), or None if Kerbin is never left."""
         duna_body = self.sc.bodies["Duna"]
+        flyby = self.moon_on_the_way(orbit)
         duna = self.patch(orbit, "Duna")
         if duna is not None:
             v_inf = math.sqrt(duna_body.gravitational_parameter / -duna.semi_major_axis) \
@@ -678,7 +775,8 @@ class Mission:
                 while before.next_orbit is not None and before.next_orbit.body.name != "Duna":
                     before = before.next_orbit
                 time_to_go = before.time_to_soi_change
-            return Course(periapsis=duna.periapsis_altitude, v_inf=v_inf, time_to_go=time_to_go)
+            return Course(periapsis=duna.periapsis_altitude, v_inf=v_inf, time_to_go=time_to_go,
+                          flyby=flyby)
         sun = self.patch(orbit, "Sun")
         if sun is None:
             return None
@@ -691,14 +789,15 @@ class Mission:
             return [(y - x) / 120 for x, y in zip(a, b)]
         relative = [x - y for x, y in zip(velocity(sun), velocity(duna_body.orbit))]
         return Course(miss=miss, v_inf=math.sqrt(sum(c * c for c in relative)),
-                      time_to_go=t - self.sc.ut)
+                      time_to_go=t - self.sc.ut, flyby=flyby)
 
     @staticmethod
     def describe(course):
         if course is None:
             return {"course": "stays at Kerbin"}
         return {"duna_periapsis": course.periapsis, "miss_distance": course.miss,
-                "v_inf": course.v_inf, "capture_dv": course_cost(course, 0)}
+                "v_inf": course.v_inf, "flyby": course.flyby,
+                "capture_dv": course_cost(course, 0)}
 
     # -- phases ---------------------------------------------------------------------
     def launch(self):
@@ -708,8 +807,8 @@ class Mission:
         if len(v.parts.all) != PART_COUNT or len(v.parts.engines) != ENGINE_COUNT:
             raise FlightError(f"Dunabussard build: {len(v.parts.all)} parts / "
                               f"{len(v.parts.engines)} engines, expected {PART_COUNT} / {ENGINE_COUNT}.")
-        if len(v.parts.parachutes) != 3 or len(v.parts.legs) != 4:
-            raise FlightError("Expected three parachutes and four landing legs.")
+        if len(v.parts.parachutes) != 1 or len(v.parts.legs) != 4:
+            raise FlightError("Expected one parachute and four landing legs.")
         sepratrons = [p for p in v.parts.all if p.name == "sepMotor1"]
         if (len(sepratrons) != 4
                 or any(p.stage != 4 or p.decouple_stage != 4
@@ -887,10 +986,15 @@ class Mission:
         return node
 
     def depart(self):
-        transition = self.v.orbit.time_to_soi_change
-        if not math.isfinite(transition) or transition <= 0:
-            raise FlightError("No valid exit from Kerbin's sphere of influence.")
-        self.warp(self.sc.ut + transition + 5, "Kerbin")
+        """Warp out to the Sun, through a moon's sphere of influence if need be."""
+        for _ in range(3):
+            body = self.v.orbit.body.name
+            if body == "Sun":
+                break
+            transition = self.v.orbit.time_to_soi_change
+            if not math.isfinite(transition) or transition <= 0:
+                raise FlightError(f"No valid exit from {body}'s sphere of influence.")
+            self.warp(self.sc.ut + transition + 5, body)
         if self.v.orbit.body.name != "Sun":
             raise FlightError("Kerbin's sphere of influence was not left.")
         self.save("SunCruise")
@@ -902,7 +1006,7 @@ class Mission:
         put the periapsis into DUNA_BAND."""
         v = self.v
         before = self.trajectory(v.orbit)
-        if before is not None and before.periapsis is not None \
+        if before is not None and before.periapsis is not None and not before.flyby \
                 and DUNA_BAND[0] < before.periapsis < DUNA_BAND[1]:
             self.emit("course_ok", label=label, **self.describe(before))
             return
@@ -922,6 +1026,8 @@ class Mission:
             after = self.trajectory(node.orbit)
             self.emit("course_correction", label=label, delta_v=node.delta_v, evaluations=evals,
                       before=self.describe(before), **self.describe(after))
+            if final and after is not None and after.flyby:
+                raise FlightError(f"No course correction avoids {after.flyby} before the capture.")
             if final and (after is None or after.periapsis is None
                           or not DUNA_ATMOSPHERE + 5_000 < after.periapsis < DUNA_BAND[1] + 100_000):
                 raise FlightError("No course correction to a safe Duna pass found.")
@@ -1017,14 +1123,27 @@ class Mission:
         if v.orbit.periapsis_altitude > 30_000:
             raise FlightError("The deorbit burn did not lower the periapsis enough.")
 
+    def module_fields(self, module_name, field_name):
+        """(part, PartField) for every module of that name with that field."""
+        for part in self.v.parts.all:
+            for module in part.modules:
+                if module.name == module_name:
+                    for field in module.field_list:
+                        if field.name == field_name:
+                            yield part, field
+
     def prepare_parachutes(self):
+        """Through the part module, not kRPC's Parachute class: in this install
+        kRPC 0.6 takes the stock chutes for RealChute ones and refuses the
+        pressure setting (06.12.2026; no RealChute mod is installed)."""
         v = self.v
-        for chute in v.parts.parachutes:
+        for part, field in self.module_fields("ModuleParachute", "minAirPressureToOpen"):
             try:
-                if chute.deploy_min_pressure > CHUTE_MIN_PRESSURE + .001:
-                    chute.deploy_min_pressure = CHUTE_MIN_PRESSURE
-            except Exception as exc:  # older craft files: the default still opens low
-                self.emit("chute_pressure_unchanged", reason=str(exc).splitlines()[0])
+                if field.float_value > CHUTE_MIN_PRESSURE + .001:
+                    field.float_value = CHUTE_MIN_PRESSURE
+            except Exception as exc:  # the craft file already sets 0.01 atm
+                self.emit("chute_pressure_unchanged", part=part.title,
+                          reason=str(exc).splitlines()[0])
         if v.control.current_stage == 1:
             self._activate_stage(1)     # arm: they open when the air is safe
         self.emit("parachutes_armed", stage=v.control.current_stage)
@@ -1062,10 +1181,12 @@ class Mission:
                 legs = True
                 self.emit("legs_down", altitude=altitude)
             new_mode = mode
-            if mode == "coast" and braking_needed(altitude, speed, acceleration, gravity):
+            if mode == "coast" and braking_needed(altitude, speed, f.vertical_speed, acceleration, gravity):
                 new_mode = "brake"
-            elif mode in ("coast", "brake") and (speed < 50 or altitude < 300
-                                                  or (mode == "coast" and speed < 90 and altitude < 5000)):
+            elif (mode == "brake" and final_approach_needed(altitude, speed, f.vertical_speed,
+                                                            acceleration, gravity)) \
+                    or (mode == "coast" and (speed < 50 or altitude < 300
+                                             or (speed < 90 and altitude < 5000))):
                 new_mode = "final"
             if new_mode != mode:
                 mode = new_mode
@@ -1079,19 +1200,15 @@ class Mission:
             else:
                 direction, throttle = descent_command(altitude, velocity, gravity, acceleration)
                 a.target_direction = direction
-                if a.error > 20 and altitude > 1000:
-                    throttle = min(.1, throttle)
+                # 06.12.2026 (flight 3 retest): a 10 % cap while turning from
+                # retrograde let the lander speed up from 202 to 233 m/s at 1 km.
+                # Thrust along the wrong axis is wasted, not harmful: scale it.
+                throttle = turning_throttle(throttle, a.error)
             v.control.throttle = throttle
             self.report()
             time.sleep(.1)
         v.control.throttle = 0
-        for chute in v.parts.parachutes:
-            try:
-                if chute.deployed:
-                    chute.cut()   # a canopy must not pull the lander over
-            except Exception as exc:  # RealChute (mod) parachutes refuse some calls
-                self.emit("chute_cut_skipped", reason=str(exc).splitlines()[0])
-                break
+        # Stock chutes cut themselves below 0.5 m/s (autoCutSpeed) after touchdown.
         self.confirm_ground()
         self.save("DunaLanding")
         self.emit("landed", latitude=f.latitude, longitude=f.longitude,
@@ -1108,7 +1225,9 @@ class Mission:
                     horizontal_speed=f.horizontal_speed, vertical_speed=f.vertical_speed,
                     tilt=tilt, angular_speed=angular)
 
-    def confirm_ground(self, timeout=60):
+    def confirm_ground(self, timeout=180):
+        # 06.12.2026: 60 s were too short; the parachute kept tugging the lander
+        # after a 0.7 m/s touchdown, it was stable only after more than a minute.
         v = self.v
         v.control.throttle = 0
         v.auto_pilot.engaged = False
@@ -1137,12 +1256,10 @@ class Mission:
         """The probe core uses 0.05 EC/s, about what one OX-STAT panel delivers at
         Duna's distance. Over a 270-day cruise the battery ran flat (06.12.2026).
         'Hibernate in Warp' cuts the core to 0.0002 EC/s while time warp runs."""
-        for part in self.v.parts.all:
-            for module in part.modules:
-                if module.name == "ModuleCommand" and module.has_field("Hibernate in Warp"):
-                    if module.get_field("Hibernate in Warp") != "True":
-                        module.set_field_bool("Hibernate in Warp", True)
-                        self.emit("hibernate_in_warp", part=part.title)
+        for part, field in self.module_fields("ModuleCommand", "hibernateOnWarp"):
+            if not field.bool_value:
+                field.bool_value = True
+                self.emit("hibernate_in_warp", part=part.title)
 
     def run(self, goal):
         self.hibernate_in_warp()

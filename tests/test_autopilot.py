@@ -28,6 +28,13 @@ class Phases(unittest.TestCase):
         self.assertEqual(self.phase("Duna", "flying", 0, -300_000, .9), "descent")
         self.assertEqual(self.phase("Duna", "landed", 0, -300_000, .9), "landed")
 
+    def test_hyperbola_without_next_patch_is_departure(self):
+        # Flight 3: kRPC had no next patch for a moment after the save.
+        self.assertEqual(self.phase("Kerbin", "escaping", 2, 92_000, 1.06, leaving=False), "depart")
+
+    def test_mun_flyby_on_the_way_out_is_departure(self):
+        self.assertEqual(self.phase("Mun", "escaping", 2, 157_000, 6.6), "depart")
+
     def test_elliptic_orbit_that_leaves_kerbin_is_departure(self):
         self.assertEqual(self.phase("Kerbin", "orbiting", 2, 80_000, .98, leaving=True), "depart")
 
@@ -98,8 +105,21 @@ class BurnPrecision(unittest.TestCase):
         self.assertLess(ap.burn_tolerance(7.2), .2)
         self.assertEqual(ap.burn_tolerance(1100), .5)   # big burns: as before
 
+    def test_direction_swing_at_the_end_is_not_a_fault(self):
+        # 06.12.2026: 4.3 m/s correction, alignment 10.4° off near its end.
+        self.assertTrue(ap.residual_is_noise(.4, 4.3))
+        self.assertFalse(ap.residual_is_noise(3.0, 4.3))
+        self.assertFalse(ap.residual_is_noise(200, 1030))   # real problem mid-burn
+        self.assertTrue(ap.residual_is_noise(90, 1030))
+
 
 class CourseSearch(unittest.TestCase):
+    def test_moon_flyby_is_avoided(self):
+        # Flight 2, 06.12.2026: in the band, but through Ike's sphere first.
+        clean = ap.Course(periapsis=80_000, v_inf=900, time_to_go=30 * 21600)
+        through_ike = ap.Course(periapsis=80_000, v_inf=900, time_to_go=30 * 21600, flyby="Ike")
+        self.assertGreater(ap.course_cost(through_ike, 0), ap.course_cost(clean, 5) + 50)
+
     def test_capture_cost_matches_the_game(self):
         # 06.12.2026, Duna arrival: v_inf 2,130 m/s, periapsis 66 km, the game's
         # capture to 80 x 300 km needed 1,489 m/s. The planned transfer: v_inf 891 m/s.
@@ -169,12 +189,14 @@ class CourseSearch(unittest.TestCase):
 
 
 class Landing(unittest.TestCase):
-    def test_braking_only_when_too_fast_for_the_height(self):
+    def test_braking_follows_the_sink_rate_not_the_orbital_speed(self):
         a, g = 60 / 2.4, 2.94
-        self.assertFalse(ap.braking_needed(20_000, 600, a, g))
-        self.assertTrue(ap.braking_needed(4_000, 600, a, g))
-        self.assertFalse(ap.braking_needed(500, 40, a, g))   # under parachutes
-        self.assertTrue(ap.braking_needed(10_000, 200, 2.0, g))   # engine too weak
+        # 06.12.2026 entry: 36.5 km, 986 m/s mostly horizontal. Old rule braked here.
+        self.assertFalse(ap.braking_needed(36_500, 986, -230, a, g))
+        self.assertTrue(ap.braking_needed(4_000, 600, -500, a, g))   # falling fast, low
+        self.assertTrue(ap.braking_needed(7_000, 450, -100, a, g))   # hard limit below 8 km
+        self.assertFalse(ap.braking_needed(500, 40, -40, a, g))      # under parachutes
+        self.assertTrue(ap.braking_needed(10_000, 200, -150, 2.0, g))  # engine too weak
 
     def test_touchdown_controller_under_parachutes(self):
         g, a = 2.94, 25.0
@@ -202,3 +224,44 @@ class Landing(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class MoonOnTheWay(unittest.TestCase):
+    @staticmethod
+    def chain(*names):
+        from types import SimpleNamespace as NS
+        orbit = None
+        for name in reversed(names):
+            orbit = NS(body=NS(name=name), next_orbit=orbit)
+        return orbit
+
+    def test_flights(self):
+        moon = ap.Mission.moon_on_the_way
+        self.assertIsNone(moon(self.chain("Kerbin", "Sun", "Duna")))
+        self.assertEqual(moon(self.chain("Kerbin", "Mun", "Kerbin", "Sun")), "Mun")   # flight 3
+        self.assertEqual(moon(self.chain("Sun", "Duna", "Ike", "Duna")), "Ike")       # flight 2
+        self.assertIsNone(moon(self.chain("Mun", "Kerbin", "Sun")))   # already inside it
+        self.assertIsNone(moon(self.chain("Duna")))
+
+
+class FinalApproach(unittest.TestCase):
+    def test_flight_3_sink_rate(self):
+        # Flight 3 telemetry, lander ~38.7 m/s^2 thrust, Duna g 2.94.
+        self.assertFalse(ap.final_approach_needed(1881, 224, -133, 38.7, 2.94))
+        self.assertTrue(ap.final_approach_needed(645, 194, -130, 38.7, 2.94))   # was missed
+        self.assertTrue(ap.final_approach_needed(850, 205, -130, 38.7, 2.94))
+
+    def test_brake_start_is_not_final(self):
+        self.assertFalse(ap.final_approach_needed(7990, 504, -133, 38.7, 2.94))
+
+    def test_slow_or_low(self):
+        self.assertTrue(ap.final_approach_needed(2000, 45, -40, 38.7, 2.94))
+        self.assertTrue(ap.final_approach_needed(250, 80, -5, 38.7, 2.94))
+
+
+class TurningThrottle(unittest.TestCase):
+    def test_scaled_by_pointing_error(self):
+        self.assertEqual(ap.turning_throttle(1.0, 10), 1.0)
+        self.assertAlmostEqual(ap.turning_throttle(1.0, 60), .5)
+        self.assertGreater(ap.turning_throttle(1.0, 45), .5)   # flight 3 handover
+        self.assertEqual(ap.turning_throttle(1.0, 120), .05)  # pushing the wrong way

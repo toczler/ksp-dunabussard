@@ -13,8 +13,12 @@ python dunabussard/plan_transfer.py --budget       # liest das laufende Spiel (n
 python dunabussard/plan_transfer.py --offline      # Standardwerte, ohne Spiel
 ```
 
-Schritt 2, die **Rakete** (`craft/Dunabussard.craft`): einfacher Lander als Sonde auf der Munfalke-Trägerrakete. Der Lander sitzt unter einer Nutzlastverkleidung, die oberhalb der Atmosphäre abgeworfen wird. Die Transferstufe übernimmt Ausschuss, Kurskorrekturen und Einbremsen (2.523 m/s, nötig 1.807), der Lander nur die Landung mit drei Fallschirmen (1.733 m/s, nötig ~300). Im Spiel geprüft.
+Schritt 2, die **Rakete** (`craft/Dunabussard.craft`): einfacher Lander als Sonde auf der Munfalke-Trägerrakete. Der Lander sitzt unter einer Nutzlastverkleidung, die oberhalb der Atmosphäre abgeworfen wird. Die Transferstufe übernimmt Ausschuss, Kurskorrekturen und Einbremsen (2.626 m/s, nötig 1.807), der Lander nur die Landung mit Triebwerk und einem Fallschirm (1.936 m/s, nötig ~300). Im Spiel geprüft.
 
-Geplant: Autopilot für Start, Ausschuss, Kurskorrektur, Einbremsen, dann Landung.
+Schritt 3 und 4, der **Autopilot** (`dunabussard/autopilot.py`): fliegt alles selbst – Warten auf das Startfenster, Aufstieg, Ausschuss, Kurskorrekturen (an Mun, Minmus und Ike vorbei), Einbremsen, Deorbit und Landung. Drei Landungen auf Duna im Spiel. Details auf Englisch in [README.md](README.md).
+
+```sh
+python dunabussard/autopilot.py --execute --goal land
+```
 
 Inoffizielles Fanprojekt. Von **Toczler**, mit KI-Unterstützung (Claude). Lizenz: [MIT](LICENSE).
