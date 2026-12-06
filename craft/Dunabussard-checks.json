@@ -1,0 +1,53 @@
+{
+  "craft": "Dunabussard",
+  "part_count": 37,
+  "crew": 0,
+  "mass_t": 62.775,
+  "sea_level_launch_twr": 1.74,
+  "lander_duna_twr": 8.18,
+  "lander_landed_mass_t": 1.495,
+  "parachutes": 3,
+  "ideal_vacuum_delta_v_m_s": {
+    "parallel_booster_burn": 1024,
+    "remaining_core": 2929,
+    "transfer": 2561,
+    "lander": 1733
+  },
+  "needed_m_s": {
+    "ejection": 1055,
+    "corrections": 100,
+    "capture_low_orbit": 652,
+    "landing": 300,
+    "source": "plan_transfer.py --budget, first window from save Claude, 06.12.2026"
+  },
+  "masses_t": {
+    "lander": {
+      "wet": 2.4949999999999997,
+      "dry": 1.4949999999999999,
+      "propellant": 1.0
+    },
+    "transfer": {
+      "wet": 5.04,
+      "dry": 1.04,
+      "propellant": 4.0
+    },
+    "core": {
+      "wet": 39.540000000000006,
+      "dry": 7.539999999999999,
+      "propellant": 32.0
+    },
+    "booster": {
+      "wet": 15.699999999999998,
+      "dry": 3.1599999999999997,
+      "propellant": 12.54
+    }
+  },
+  "stages": {
+    "4": "Skipper + 2 Thumper: launch",
+    "3": "Separate boosters + ignite 4 Sepratrons",
+    "2": "Separate core + ignite transfer Terrier",
+    "1": "Separate transfer stage + ignite lander Terrier",
+    "0": "All three parachutes"
+  },
+  "validation": "Part/module availability, unique IDs, attachment graph, stage assignments and propellant mass checked by this script."
+}

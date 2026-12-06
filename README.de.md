@@ -13,6 +13,8 @@ python dunabussard/plan_transfer.py --budget       # liest das laufende Spiel (n
 python dunabussard/plan_transfer.py --offline      # Standardwerte, ohne Spiel
 ```
 
-Geplant: Raketenbau, Autopilot für Start, Ausschuss, Kurskorrektur, Einbremsen, dann Landung.
+Schritt 2, die **Rakete** (`craft/Dunabussard.craft`): einfacher Lander als Sonde auf der Munfalke-Trägerrakete. Die Transferstufe übernimmt Ausschuss, Kurskorrekturen und Einbremsen (2.561 m/s, nötig 1.807), der Lander nur die Landung mit drei Fallschirmen (1.733 m/s, nötig ~300). Im Spiel geprüft.
+
+Geplant: Autopilot für Start, Ausschuss, Kurskorrektur, Einbremsen, dann Landung.
 
 Inoffizielles Fanprojekt. Von **Toczler**, mit KI-Unterstützung (Claude). Lizenz: [MIT](LICENSE).
