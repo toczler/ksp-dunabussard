@@ -169,11 +169,13 @@ def main(ksp_dir=None):
             if name == 'ModuleDecouple':
                 module.set('isDecoupled','False')
                 module.set('stagingEnabled', 'False' if key == 'HeatShield1' else 'True')
+            if name == 'ModuleCommand':
+                module.set('hibernateOnWarp', 'True')   # saves power during long warps
             if name == 'ModuleParachute':
                 module.set('deploymentState','STOWED')
                 module.set('stagingEnabled','True')
                 module.set('deployAltitude',1000)
-                module.set('minAirPressureToOpen',0.04)
+                module.set('minAirPressureToOpen',0.01)
             if name == 'ModulePartVariants':
                 variant_cfg = next(m for m in cfg.nodes('MODULE') if m.get('name') == name)
                 variants = variant_cfg.nodes('VARIANT')
@@ -314,6 +316,14 @@ def main(ksp_dir=None):
             if side < 0:
                 q = qmul(q, (0, 1, 0, 0))
             radial(booster, 'sepMotor1', (sign*.44, 0, side*.44), q, 4, 'booster')
+    # Two launch clamps between the boosters: ground power while the rocket waits
+    # on the pad for the transfer window (the solar panels are inside the fairing,
+    # the battery alone would be empty after a few days of time warp). Released at liftoff.
+    for angle in (0,180):
+        q=yaw(angle+180)
+        clamp=radial(core2,'launchClamp1',around(1.25+.352,angle,0),q,5,'clamp')
+        module=next(m for m in parts[clamp].nodes('MODULE') if m.get('name')=='LaunchClamp')
+        module.set('towerRot',fmt((-q[0],-q[1],-q[2],q[3])))   # keeps the tower vertical
     for angle in (45,135,225,315):
         a=math.radians(angle)
         radial(core2,'R8winglet',(-1.65*math.cos(a),-1.1,1.65*math.sin(a)),yaw(angle),group='core')
@@ -348,6 +358,8 @@ def main(ksp_dir=None):
                'MonoPropellant':.004,'Ablator':.001,'ElectricCharge':0}
     masses={g:{'wet':0.,'dry':0.,'propellant':0.} for g in ('lander','transfer','core','booster')}
     for p,x in zip(parts,info):
+        if x['group']=='clamp':
+            continue      # stays on the ground
         mass=float(x['cfg'].get('mass',0))
         resources={r.get('name'):float(r.get('amount',0)) for r in p.nodes('RESOURCE')}
         wet=mass+sum(v*densities.get(k,0) for k,v in resources.items())
@@ -386,7 +398,7 @@ def main(ksp_dir=None):
     assert d['lander'] > 2*need['landing'], d
     assert report['lander_duna_twr']>3
     craft=Node('ROOT', [('ship','Dunabussard'),('version','1.12.5'),
-        ('description','Unmanned Duna lander (probe) on the Munfalke 1 launcher, flown by kRPC (github.com/toczler/ksp-dunabussard). Stages: 5 launch, 4 boosters, 3 fairing, 2 core off + transfer Terrier (ejection, corrections, capture), 1 transfer off + lander Terrier, 0 three parachutes. G = landing legs. Keep the DTS-M1 dish retracted in atmosphere.'),
+        ('description','Unmanned Duna lander (probe) on the Munfalke 1 launcher, flown by kRPC (github.com/toczler/ksp-dunabussard). Stages: 5 launch (2 launch clamps supply ground power on the pad), 4 boosters, 3 fairing, 2 core off + transfer Terrier (ejection, corrections, capture), 1 transfer off + lander Terrier, 0 three parachutes. G = landing legs. Keep the DTS-M1 dish retracted in atmosphere.'),
         ('type','VAB'),('size',fmt((6, max(x['pos'][1] for x in info)+1,4))),
         ('steamPublishedFileId','0'),('persistentId','2612060999'),('rot','0,0,0,1'),
         ('missionFlag','Squad/Flags/default'),('vesselType','Probe')],parts)

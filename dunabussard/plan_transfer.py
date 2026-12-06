@@ -141,20 +141,24 @@ def live_system(address="127.0.0.1", rpc_port=50000, stream_port=50001, names=("
     conn = krpc.connect(name="Dunabussard planner (read-only)", address=address,
                         rpc_port=rpc_port, stream_port=stream_port)
     try:
-        sc = conn.space_center
-        bodies = {}
-        for name in names:
-            b = sc.bodies[name]
-            orb = b.orbit
-            bodies[name] = o.Body(
-                name, b.gravitational_parameter, b.equatorial_radius,
-                b.sphere_of_influence, b.atmosphere_depth if b.has_atmosphere else 0.0,
-                o.Elements(orb.semi_major_axis, orb.eccentricity, orb.inclination,
-                           orb.longitude_of_ascending_node, orb.argument_of_periapsis,
-                           orb.mean_anomaly_at_epoch, orb.epoch))
-        return System(sc.bodies["Sun"].gravitational_parameter, bodies, sc.ut, "live game (kRPC)")
+        return system_from_space_center(conn.space_center, names)
     finally:
         conn.close()
+
+
+def system_from_space_center(sc, names=("Kerbin", "Duna")):
+    """Planet data from an open kRPC connection (only reads)."""
+    bodies = {}
+    for name in names:
+        b = sc.bodies[name]
+        orb = b.orbit
+        bodies[name] = o.Body(
+            name, b.gravitational_parameter, b.equatorial_radius,
+            b.sphere_of_influence, b.atmosphere_depth if b.has_atmosphere else 0.0,
+            o.Elements(orb.semi_major_axis, orb.eccentricity, orb.inclination,
+                       orb.longitude_of_ascending_node, orb.argument_of_periapsis,
+                       orb.mean_anomaly_at_epoch, orb.epoch))
+    return System(sc.bodies["Sun"].gravitational_parameter, bodies, sc.ut, "live game (kRPC)")
 
 
 # --- delta-v budget ---------------------------------------------------------

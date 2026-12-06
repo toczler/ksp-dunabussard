@@ -28,6 +28,10 @@ class Craft(unittest.TestCase):
         self.assertIn("probeStackSmall", names)
         self.assertNotIn("mk1pod.v2", names)          # unmanned
         self.assertEqual(names.count("fairingSize1"), 1)
+        # Ground power while waiting on the pad; released together with the launch stage.
+        clamps = [p for p in parts if p.get("part").startswith("launchClamp1_")]
+        self.assertEqual(len(clamps), 2)
+        self.assertTrue(all(p.get("istg") == "5" for p in clamps))
         fairing = next(p for p in parts if p.get("part").startswith("fairingSize1_"))
         xs = [x for m in fairing.nodes("MODULE") for x in m.nodes("XSECTION")]
         self.assertGreaterEqual(max(float(x.get("r")) for x in xs), 1.18 + 0.15)

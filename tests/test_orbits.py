@@ -93,6 +93,16 @@ class Burns(unittest.TestCase):
         self.assertEqual(o.calendar(o.KERBIN_YEAR + 2 * o.KERBIN_DAY + 3600 * 5 + 60 * 7),
                          "Year 2, Day 3 05:07")
 
+    def test_parse_date_is_the_inverse_of_calendar(self):
+        for ut in (0, 4_985_220, o.KERBIN_YEAR + 5 * o.KERBIN_DAY + 3 * 3600 + 7 * 60):
+            self.assertEqual(o.parse_date(o.calendar(ut)), ut)
+        self.assertEqual(o.parse_date("y1 d231 04:47"), o.parse_date("Year 1, Day 231 04:47"))
+        self.assertEqual(o.parse_date("1/231"), 230 * o.KERBIN_DAY)
+        self.assertEqual(o.parse_date("12345.5"), 12345.5)
+        for bad in ("Day 231", "Year 1, Day 500", "y1 d10 07:00", "tomorrow"):
+            with self.assertRaises(ValueError, msg=bad):
+                o.parse_date(bad)
+
 
 class Planner(unittest.TestCase):
     @classmethod

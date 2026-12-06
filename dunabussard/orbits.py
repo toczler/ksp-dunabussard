@@ -221,3 +221,23 @@ def calendar(ut):
     day, rest = divmod(rest, KERBIN_DAY)
     hours, rest = divmod(rest, 3600)
     return f"Year {int(year) + 1}, Day {int(day) + 1} {int(hours):02d}:{int(rest // 60):02d}"
+
+
+def parse_date(text):
+    """Inverse of calendar(): 'Year 1, Day 231 04:47', 'y1 d231 04:47',
+    '1/231 4:47' or plain UT seconds. The time of day is optional."""
+    import re
+    text = text.strip()
+    try:
+        return float(text)
+    except ValueError:
+        pass
+    m = re.fullmatch(r"(?:y(?:ear)?\s*)?(\d+)\s*[,/ ]\s*(?:d(?:ay)?\s*)?(\d+)"
+                     r"(?:\s*,?\s*(\d{1,2}):(\d{2}))?", text, re.IGNORECASE)
+    if not m:
+        raise ValueError(f"Unknown date {text!r}; use e.g. 'Year 1, Day 231 04:47' or UT seconds.")
+    year, day = int(m[1]), int(m[2])
+    hours, minutes = int(m[3] or 0), int(m[4] or 0)
+    if year < 1 or not 1 <= day <= 426 or hours > 5 or minutes > 59:
+        raise ValueError(f"Impossible date {text!r} (426 days of 6 hours per year).")
+    return (year - 1) * KERBIN_YEAR + (day - 1) * KERBIN_DAY + hours * 3600 + minutes * 60

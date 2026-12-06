@@ -1,6 +1,6 @@
 ship = Dunabussard
 version = 1.12.5
-description = Unmanned Duna lander (probe) on the Munfalke 1 launcher, flown by kRPC (github.com/toczler/ksp-dunabussard). Stages: 5 launch, 4 boosters, 3 fairing, 2 core off + transfer Terrier (ejection, corrections, capture), 1 transfer off + lander Terrier, 0 three parachutes. G = landing legs. Keep the DTS-M1 dish retracted in atmosphere.
+description = Unmanned Duna lander (probe) on the Munfalke 1 launcher, flown by kRPC (github.com/toczler/ksp-dunabussard). Stages: 5 launch (2 launch clamps supply ground power on the pad), 4 boosters, 3 fairing, 2 core off + transfer Terrier (ejection, corrections, capture), 1 transfer off + lander Terrier, 0 three parachutes. G = landing legs. Keep the DTS-M1 dish retracted in atmosphere.
 type = VAB
 size = 6,21.269269,4
 steamPublishedFileId = 0
@@ -53,6 +53,7 @@ PART
 	{
 		name = ModuleCommand
 		isEnabled = True
+		hibernateOnWarp = True
 	}
 	MODULE
 	{
@@ -138,7 +139,7 @@ PART
 		deploymentState = STOWED
 		stagingEnabled = True
 		deployAltitude = 1000
-		minAirPressureToOpen = 0.04
+		minAirPressureToOpen = 0.01
 		EVENTS
 		{
 		}
@@ -1523,10 +1524,12 @@ PART
 	attN = bottom,engineLargeSkipper.v2_2612060012
 	link = radialDecoupler_2612060024
 	link = radialDecoupler_2612060029
-	link = R8winglet_2612060034
-	link = R8winglet_2612060035
+	link = launchClamp1_2612060034
+	link = launchClamp1_2612060035
 	link = R8winglet_2612060036
 	link = R8winglet_2612060037
+	link = R8winglet_2612060038
+	link = R8winglet_2612060039
 	pos = 0,5.735,0
 	EVENTS
 	{
@@ -2320,7 +2323,7 @@ PART
 		deploymentState = STOWED
 		stagingEnabled = True
 		deployAltitude = 1000
-		minAirPressureToOpen = 0.04
+		minAirPressureToOpen = 0.01
 	}
 	MODULE
 	{
@@ -2383,7 +2386,7 @@ PART
 		deploymentState = STOWED
 		stagingEnabled = True
 		deployAltitude = 1000
-		minAirPressureToOpen = 0.04
+		minAirPressureToOpen = 0.01
 	}
 	MODULE
 	{
@@ -3583,9 +3586,229 @@ PART
 }
 PART
 {
-	part = R8winglet_2612060034
+	part = launchClamp1_2612060034
 	partName = Part
 	persistentId = 2612060034
+	rot = 0,1,0,6.123234e-17
+	attRot = 0,1,0,6.123234e-17
+	attRot0 = 0,1,0,6.123234e-17
+	mir = 1,1,1
+	symMethod = Radial
+	autostrutMode = Grandparent
+	rigidAttachment = False
+	istg = 5
+	resPri = 0
+	dstg = 5
+	sidx = -1
+	sqor = -1
+	sepI = -1
+	sameVesselCollision = False
+	modCost = 0
+	modMass = 0
+	modSize = 0,0,0
+	attPos = 0,0,1.602
+	attPos0 = 0,0,1.602
+	attm = 1
+	srfN = srfAttach,Rockomax32.BW_2612060011
+	pos = 0,5.735,1.602
+	EVENTS
+	{
+	}
+	ACTIONS
+	{
+	}
+	PARTDATA
+	{
+	}
+	MODULE
+	{
+		name = LaunchClamp
+		isEnabled = True
+		scaleFactor = 2.99485874
+		height = 7.55661964
+		stagingEnabled = True
+		towerRot = 0,-1,0,6.123234e-17
+		EVENTS
+		{
+		}
+		ACTIONS
+		{
+			ReleaseClamp
+			{
+				wasActiveBeforePartWasAdjusted = False
+				actionGroup = None
+			}
+		}
+		UPGRADESAPPLIED
+		{
+		}
+	}
+	MODULE
+	{
+		name = ModuleGenerator
+		isEnabled = True
+		generatorIsActive = False
+		throttle = 0
+		stagingEnabled = True
+		EVENTS
+		{
+		}
+		ACTIONS
+		{
+			ToggleAction
+			{
+				active = False
+				wasActiveBeforePartWasAdjusted = False
+				actionGroup = None
+			}
+			ActivateAction
+			{
+				active = False
+				wasActiveBeforePartWasAdjusted = False
+				actionGroup = None
+			}
+			ShutdownAction
+			{
+				active = False
+				wasActiveBeforePartWasAdjusted = False
+				actionGroup = None
+			}
+		}
+		UPGRADESAPPLIED
+		{
+		}
+	}
+	MODULE
+	{
+		name = ModuleTestSubject
+		isEnabled = True
+		stagingEnabled = True
+		EVENTS
+		{
+		}
+		ACTIONS
+		{
+		}
+		UPGRADESAPPLIED
+		{
+		}
+	}
+}
+PART
+{
+	part = launchClamp1_2612060035
+	partName = Part
+	persistentId = 2612060035
+	rot = 0,1.2246468e-16,0,-1
+	attRot = 0,1.2246468e-16,0,-1
+	attRot0 = 0,1.2246468e-16,0,-1
+	mir = 1,1,1
+	symMethod = Radial
+	autostrutMode = Grandparent
+	rigidAttachment = False
+	istg = 5
+	resPri = 0
+	dstg = 5
+	sidx = -1
+	sqor = -1
+	sepI = -1
+	sameVesselCollision = False
+	modCost = 0
+	modMass = 0
+	modSize = 0,0,0
+	attPos = 1.96188417e-16,0,-1.602
+	attPos0 = 1.96188417e-16,0,-1.602
+	attm = 1
+	srfN = srfAttach,Rockomax32.BW_2612060011
+	pos = 1.96188417e-16,5.735,-1.602
+	EVENTS
+	{
+	}
+	ACTIONS
+	{
+	}
+	PARTDATA
+	{
+	}
+	MODULE
+	{
+		name = LaunchClamp
+		isEnabled = True
+		scaleFactor = 2.99485874
+		height = 7.55661964
+		stagingEnabled = True
+		towerRot = 0,-1.2246468e-16,0,-1
+		EVENTS
+		{
+		}
+		ACTIONS
+		{
+			ReleaseClamp
+			{
+				wasActiveBeforePartWasAdjusted = False
+				actionGroup = None
+			}
+		}
+		UPGRADESAPPLIED
+		{
+		}
+	}
+	MODULE
+	{
+		name = ModuleGenerator
+		isEnabled = True
+		generatorIsActive = False
+		throttle = 0
+		stagingEnabled = True
+		EVENTS
+		{
+		}
+		ACTIONS
+		{
+			ToggleAction
+			{
+				active = False
+				wasActiveBeforePartWasAdjusted = False
+				actionGroup = None
+			}
+			ActivateAction
+			{
+				active = False
+				wasActiveBeforePartWasAdjusted = False
+				actionGroup = None
+			}
+			ShutdownAction
+			{
+				active = False
+				wasActiveBeforePartWasAdjusted = False
+				actionGroup = None
+			}
+		}
+		UPGRADESAPPLIED
+		{
+		}
+	}
+	MODULE
+	{
+		name = ModuleTestSubject
+		isEnabled = True
+		stagingEnabled = True
+		EVENTS
+		{
+		}
+		ACTIONS
+		{
+		}
+		UPGRADESAPPLIED
+		{
+		}
+	}
+}
+PART
+{
+	part = R8winglet_2612060036
+	partName = Part
+	persistentId = 2612060036
 	rot = 0,0.382683432,0,0.923879533
 	attRot = 0,0.382683432,0,0.923879533
 	attRot0 = 0,0.382683432,0,0.923879533
@@ -3664,9 +3887,9 @@ PART
 }
 PART
 {
-	part = R8winglet_2612060035
+	part = R8winglet_2612060037
 	partName = Part
-	persistentId = 2612060035
+	persistentId = 2612060037
 	rot = 0,0.923879533,0,0.382683432
 	attRot = 0,0.923879533,0,0.382683432
 	attRot0 = 0,0.923879533,0,0.382683432
@@ -3745,9 +3968,9 @@ PART
 }
 PART
 {
-	part = R8winglet_2612060036
+	part = R8winglet_2612060038
 	partName = Part
-	persistentId = 2612060036
+	persistentId = 2612060038
 	rot = 0,0.923879533,0,-0.382683432
 	attRot = 0,0.923879533,0,-0.382683432
 	attRot0 = 0,0.923879533,0,-0.382683432
@@ -3826,9 +4049,9 @@ PART
 }
 PART
 {
-	part = R8winglet_2612060037
+	part = R8winglet_2612060039
 	partName = Part
-	persistentId = 2612060037
+	persistentId = 2612060039
 	rot = 0,0.382683432,0,-0.923879533
 	attRot = 0,0.382683432,0,-0.923879533
 	attRot0 = 0,0.382683432,0,-0.923879533
